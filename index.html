@@ -1,0 +1,797 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Password Strength Calculator</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;700&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --bg: #0a0a0f;
+    --bg2: #0f0f1a;
+    --bg3: #141428;
+    --border: #252545;
+    --cyan: #00d4ff;
+    --green: #00ff88;
+    --red: #ff3366;
+    --orange: #ff8c00;
+    --yellow: #ffd700;
+    --dim: #4a4a6e;
+    --text: #dcdcf8;
+    --text-dim: #8888b8;
+  }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'JetBrains Mono', 'Courier New', monospace;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 24px 16px 40px;
+  }
+
+  /* ── Header ── */
+  header {
+    text-align: center;
+    margin-bottom: 28px;
+  }
+  header h1 {
+    font-size: 1.6rem;
+    letter-spacing: 0.18em;
+    color: var(--cyan);
+    text-shadow: 0 0 20px rgba(0,212,255,0.5);
+    text-transform: uppercase;
+  }
+  header p {
+    font-size: 0.82rem;
+    color: var(--text-dim);
+    margin-top: 6px;
+    letter-spacing: 0.08em;
+  }
+
+  /* ── Main grid ── */
+  .main-grid {
+    display: grid;
+    grid-template-columns: 340px 1fr;
+    grid-template-rows: auto auto;
+    gap: 16px;
+    width: 100%;
+    max-width: 1060px;
+  }
+
+  /* ── Panel base ── */
+  .panel {
+    background: var(--bg2);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 20px;
+  }
+  .panel-title {
+    font-size: 0.72rem;
+    letter-spacing: 0.2em;
+    color: var(--text-dim);
+    text-transform: uppercase;
+    margin-bottom: 14px;
+    border-bottom: 1px solid var(--border);
+    padding-bottom: 8px;
+  }
+
+  /* ── Compute panel — left column, spans both rows ── */
+  .compute-panel {
+    grid-column: 1;
+    grid-row: 1 / 3;
+  }
+
+  /* Compute cards */
+  .compute-cards {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    margin-bottom: 18px;
+  }
+  .compute-card {
+    background: var(--bg3);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    padding: 10px 12px;
+    cursor: pointer;
+    transition: border-color 0.15s, box-shadow 0.15s, background 0.15s;
+  }
+  .compute-card:hover {
+    border-color: var(--dim);
+    background: #18182e;
+  }
+  .compute-card.selected {
+    border-color: var(--cyan);
+    box-shadow: 0 0 12px rgba(0,212,255,0.2), inset 0 0 12px rgba(0,212,255,0.05);
+    background: #0d1a2a;
+  }
+  .card-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    margin-bottom: 3px;
+  }
+  .card-name {
+    font-size: 0.85rem;
+    font-weight: bold;
+    color: var(--cyan);
+  }
+  .card-cost {
+    font-size: 0.72rem;
+    color: var(--text-dim);
+  }
+  .card-hw {
+    font-size: 0.75rem;
+    color: var(--text-dim);
+    margin-bottom: 4px;
+  }
+  .card-rate {
+    font-size: 0.75rem;
+    color: var(--text-dim);
+  }
+  .card-rate span { color: var(--text); }
+
+  /* Algorithm toggle */
+  .algo-label {
+    font-size: 0.72rem;
+    letter-spacing: 0.15em;
+    color: var(--text-dim);
+    text-transform: uppercase;
+    margin-bottom: 8px;
+  }
+  .algo-toggle {
+    display: flex;
+    gap: 6px;
+  }
+  .algo-btn {
+    flex: 1;
+    background: var(--bg3);
+    border: 1px solid var(--border);
+    border-radius: 4px;
+    padding: 8px 4px;
+    font-family: 'JetBrains Mono', 'Courier New', monospace;
+    font-size: 0.78rem;
+    color: var(--text-dim);
+    cursor: pointer;
+    text-align: center;
+    transition: all 0.15s;
+    letter-spacing: 0.05em;
+  }
+  .algo-btn:hover { border-color: var(--dim); color: var(--text); }
+  .algo-btn.selected {
+    border-color: var(--cyan);
+    color: var(--cyan);
+    background: #0d1a2a;
+    box-shadow: 0 0 8px rgba(0,212,255,0.15);
+  }
+  .algo-note {
+    margin-top: 8px;
+    font-size: 0.72rem;
+    color: var(--text-dim);
+    line-height: 1.6;
+  }
+
+  /* ── Time-to-crack panel — top right ── */
+  .time-panel {
+    grid-column: 2;
+    grid-row: 1;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    min-height: 240px;
+    text-align: center;
+  }
+  .time-label {
+    font-size: 0.72rem;
+    letter-spacing: 0.2em;
+    color: var(--text-dim);
+    text-transform: uppercase;
+    margin-bottom: 10px;
+  }
+  .time-value {
+    font-size: 4.5rem;
+    font-weight: bold;
+    line-height: 1;
+    letter-spacing: 0.04em;
+    transition: color 0.4s, text-shadow 0.4s;
+    color: var(--green);
+    text-shadow: 0 0 30px rgba(0,255,136,0.4);
+    word-break: break-all;
+  }
+  .time-unit {
+    font-size: 1.4rem;
+    font-weight: normal;
+    letter-spacing: 0.15em;
+    margin-top: 4px;
+    text-transform: uppercase;
+    transition: color 0.4s;
+  }
+
+  /* Cost display */
+  .cost-display {
+    margin-top: 10px;
+    font-size: 0.85rem;
+    letter-spacing: 0.06em;
+    color: var(--text-dim);
+    transition: color 0.3s;
+  }
+  .cost-display .cost-amount {
+    font-size: 1.1rem;
+    font-weight: bold;
+    color: var(--yellow);
+  }
+  .cost-display .cost-label {
+    font-size: 0.75rem;
+    color: var(--text-dim);
+    display: block;
+    margin-top: 2px;
+  }
+
+  .time-context {
+    font-size: 0.75rem;
+    color: var(--text-dim);
+    margin-top: 12px;
+    max-width: 340px;
+    line-height: 1.5;
+  }
+
+  /* Strength bar */
+  .strength-bar-wrap {
+    width: 100%;
+    max-width: 400px;
+    margin-top: 16px;
+  }
+  .strength-bar-track {
+    height: 7px;
+    background: var(--bg3);
+    border-radius: 4px;
+    overflow: hidden;
+    border: 1px solid var(--border);
+  }
+  .strength-bar-fill {
+    height: 100%;
+    border-radius: 4px;
+    width: 0%;
+    transition: width 0.5s ease, background 0.5s ease;
+    background: var(--red);
+  }
+  .strength-text {
+    font-size: 0.72rem;
+    letter-spacing: 0.12em;
+    color: var(--text-dim);
+    text-align: right;
+    margin-top: 5px;
+    text-transform: uppercase;
+  }
+
+  /* ── Password panel — bottom right ── */
+  .password-panel {
+    grid-column: 2;
+    grid-row: 2;
+  }
+
+  .pw-row {
+    display: flex;
+    gap: 20px;
+    align-items: flex-start;
+    flex-wrap: wrap;
+  }
+
+  /* Input group */
+  .pw-input-group {
+    flex: 1;
+    min-width: 220px;
+  }
+  .pw-input-wrap {
+    position: relative;
+    display: flex;
+    align-items: center;
+  }
+  .pw-input {
+    width: 100%;
+    background: #0d0d22;
+    border: 2px solid var(--dim);
+    border-radius: 6px;
+    padding: 13px 48px 13px 16px;
+    font-family: 'JetBrains Mono', 'Courier New', monospace;
+    font-size: 1.05rem;
+    color: var(--text);
+    outline: none;
+    transition: border-color 0.2s, box-shadow 0.2s;
+    letter-spacing: 0.06em;
+  }
+  .pw-input::placeholder { color: var(--text-dim); opacity: 0.7; }
+  .pw-input:focus {
+    border-color: var(--cyan);
+    box-shadow: 0 0 14px rgba(0,212,255,0.2);
+  }
+  .eye-btn {
+    position: absolute;
+    right: 12px;
+    background: none;
+    border: none;
+    cursor: pointer;
+    color: var(--text-dim);
+    font-size: 1.1rem;
+    padding: 4px;
+    transition: color 0.15s;
+    line-height: 1;
+  }
+  .eye-btn:hover { color: var(--cyan); }
+
+  .pw-meta {
+    margin-top: 9px;
+    font-size: 0.78rem;
+    color: var(--text-dim);
+    letter-spacing: 0.06em;
+  }
+  .pw-meta span { color: var(--cyan); }
+
+  /* Requirements */
+  .requirements {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px 18px;
+    flex: 2;
+    min-width: 280px;
+    align-content: flex-start;
+    padding-top: 4px;
+  }
+  .req {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    font-size: 0.8rem;
+    color: var(--text-dim);
+    transition: color 0.2s;
+    white-space: nowrap;
+  }
+  .req.met { color: var(--green); }
+  .req.bonus.met { color: var(--cyan); }
+  .req-icon {
+    font-size: 0.85rem;
+    width: 14px;
+    text-align: center;
+    transition: all 0.2s;
+  }
+  .req.met .req-icon { text-shadow: 0 0 8px rgba(0,255,136,0.7); }
+  .req.bonus.met .req-icon { text-shadow: 0 0 8px rgba(0,212,255,0.7); }
+
+  /* Footer */
+  footer {
+    margin-top: 24px;
+    font-size: 0.72rem;
+    color: var(--text-dim);
+    text-align: center;
+    max-width: 760px;
+    line-height: 1.7;
+    letter-spacing: 0.03em;
+  }
+
+  /* Responsive */
+  @media (max-width: 720px) {
+    .main-grid {
+      grid-template-columns: 1fr;
+      grid-template-rows: auto;
+    }
+    .compute-panel { grid-column: 1; grid-row: 1; }
+    .time-panel    { grid-column: 1; grid-row: 2; }
+    .password-panel{ grid-column: 1; grid-row: 3; }
+    .time-value { font-size: 3rem; }
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <h1>&#x1F512; Password Strength Calculator</h1>
+  <p>See how long it would take an attacker to crack your password — and how much it would cost</p>
+</header>
+
+<div class="main-grid">
+
+  <!-- LEFT: Compute (spans both rows) -->
+  <div class="panel compute-panel">
+    <div class="panel-title">Attacker's Compute Power</div>
+
+    <div class="compute-cards" id="computeCards"></div>
+
+    <div class="algo-label">Hash Algorithm</div>
+    <div class="algo-toggle" id="algoToggle">
+      <button class="algo-btn" data-algo="bcrypt">bcrypt</button>
+      <button class="algo-btn" data-algo="sha256">SHA-256</button>
+      <button class="algo-btn" data-algo="md5">MD5</button>
+    </div>
+    <div class="algo-note" id="algoNote"></div>
+  </div>
+
+  <!-- RIGHT TOP: Time to Crack -->
+  <div class="panel time-panel">
+    <div class="time-label">Time to Crack</div>
+    <div class="time-value" id="timeValue">—</div>
+    <div class="time-unit" id="timeUnit"></div>
+    <div class="cost-display" id="costDisplay" style="display:none">
+      <span class="cost-amount" id="costAmount"></span>
+      <span class="cost-label" id="costLabel"></span>
+    </div>
+    <div class="time-context" id="timeContext">Enter a password to see results</div>
+    <div class="strength-bar-wrap">
+      <div class="strength-bar-track">
+        <div class="strength-bar-fill" id="strengthBar"></div>
+      </div>
+      <div class="strength-text" id="strengthLabel"></div>
+    </div>
+  </div>
+
+  <!-- RIGHT BOTTOM: Password -->
+  <div class="panel password-panel">
+    <div class="panel-title">Your Password</div>
+    <div class="pw-row">
+      <div class="pw-input-group">
+        <div class="pw-input-wrap">
+          <input class="pw-input" type="password" id="pwInput"
+            placeholder="Type your password here…"
+            autocomplete="off" spellcheck="false">
+          <button class="eye-btn" id="eyeBtn" title="Show/hide password">&#x1F441;</button>
+        </div>
+        <div class="pw-meta">
+          Length: <span id="pwLen">0</span> chars
+          &nbsp;|&nbsp;
+          Character pool: <span id="poolSize">—</span>
+        </div>
+      </div>
+      <div class="requirements" id="requirements"></div>
+    </div>
+  </div>
+
+</div>
+
+<footer>
+  Assumes offline brute-force attack against a leaked hash database. Times shown are median (50th percentile) &mdash;
+  the attacker finds the password after trying half the possible combinations. Online attacks are rate-limited and
+  typically take far longer. bcrypt rates based on hashcat benchmarks (cost factor&nbsp;10).
+  Hardware tier costs reflect electricity only (~$0.12/kWh US average).
+  &nbsp;&nbsp;<a href="sources.html" style="color:var(--cyan); text-decoration:none; white-space:nowrap;">&#x1F4CA; Sources, Assumptions &amp; Calculations &rarr;</a>
+</footer>
+
+<script>
+// ── Data ─────────────────────────────────────────────────────────────────────
+
+const TIERS = [
+  {
+    id: 'laptop',
+    name: 'Laptop',
+    hw: 'Integrated GPU',
+    cost: '~$0.006/hr electricity',
+    costPerHour: 0.006,
+    rates: { bcrypt: 500, sha256: 3e8, md5: 2e9 }
+  },
+  {
+    id: 'gaming',
+    name: 'Gaming PC',
+    hw: '1× RTX 4090',
+    cost: '~$0.06/hr electricity',
+    costPerHour: 0.06,
+    rates: { bcrypt: 24000, sha256: 22e9, md5: 164e9 }
+  },
+  {
+    id: 'rig',
+    name: 'Hacker Rig',
+    hw: '8× RTX 4090',
+    cost: '~$0.48/hr electricity',
+    costPerHour: 0.48,
+    rates: { bcrypt: 192000, sha256: 176e9, md5: 1.3e12 }
+  },
+  {
+    id: 'cloud',
+    name: 'Cloud Server',
+    hw: 'AWS p4d (8× A100)',
+    cost: '$32.77/hr on AWS',
+    costPerHour: 32.77,
+    rates: { bcrypt: 96000, sha256: 72e9, md5: 648e9 }
+  },
+  {
+    id: 'cluster',
+    name: 'GPU Cluster',
+    hw: '100× AWS p4d (800× A100)',
+    cost: '~$3,277/hr on AWS',
+    costPerHour: 3277,
+    rates: { bcrypt: 9.6e6, sha256: 7.2e12, md5: 64.8e12 }
+  },
+  {
+    id: 'colossus',
+    name: 'xAI Colossus',
+    hw: '100,000× H100',
+    cost: '~$250,000/hr est.',
+    costPerHour: 250000,
+    rates: { bcrypt: 6e9, sha256: 2e15, md5: 20e15 }
+  }
+];
+
+const ALGO_NOTES = {
+  bcrypt:  'bcrypt (cost 10) is specifically designed to be slow. Even massive clusters struggle against it.',
+  sha256: 'SHA-256 is a general-purpose hash — fast, but not designed for password storage.',
+  md5:    'MD5 is broken and extremely fast to crack. Never use it for passwords.'
+};
+
+const REQS = [
+  { id: 'len8',   label: '8+ characters', test: p => p.length >= 8,         bonus: false },
+  { id: 'upper',  label: 'Uppercase',      test: p => /[A-Z]/.test(p),       bonus: false },
+  { id: 'lower',  label: 'Lowercase',      test: p => /[a-z]/.test(p),       bonus: false },
+  { id: 'digit',  label: 'Number',         test: p => /[0-9]/.test(p),       bonus: false },
+  { id: 'symbol', label: 'Special char',   test: p => /[^A-Za-z0-9]/.test(p),bonus: false },
+  { id: 'len12',  label: '12+ chars',      test: p => p.length >= 12,        bonus: true  },
+  { id: 'len16',  label: '16+ chars',      test: p => p.length >= 16,        bonus: true  },
+];
+
+// ── State ────────────────────────────────────────────────────────────────────
+
+let selectedTier = 'gaming';
+let selectedAlgo = 'bcrypt';
+
+// ── Helpers ───────────────────────────────────────────────────────────────────
+
+function fmtRate(r) {
+  if (r >= 1e15) return (r/1e15).toFixed(1) + ' PH/s';
+  if (r >= 1e12) return (r/1e12).toFixed(1) + ' TH/s';
+  if (r >= 1e9)  return (r/1e9).toFixed(1)  + ' GH/s';
+  if (r >= 1e6)  return (r/1e6).toFixed(1)  + ' MH/s';
+  if (r >= 1e3)  return (r/1e3).toFixed(1)  + ' KH/s';
+  return r.toFixed(0) + ' H/s';
+}
+
+function formatCost(dollars) {
+  if (dollars <= 0)      return null;
+  if (dollars < 0.01)    return '< $0.01';
+  if (dollars < 1)       return '$' + dollars.toFixed(2);
+  if (dollars < 1000)    return '$' + Math.round(dollars).toLocaleString();
+  if (dollars < 1e6)     return '$' + (dollars/1e3).toFixed(1) + 'K';
+  if (dollars < 1e9)     return '$' + (dollars/1e6).toFixed(1) + ' million';
+  if (dollars < 1e12)    return '$' + (dollars/1e9).toFixed(1) + ' billion';
+  if (dollars < 1e15)    return '$' + (dollars/1e12).toFixed(1) + ' trillion';
+  if (dollars < 1e18)    return '$' + (dollars/1e15).toFixed(1) + ' quadrillion';
+  return '$' + (dollars/1e18).toFixed(1) + ' quintillion+';
+}
+
+// ── Build compute cards ───────────────────────────────────────────────────────
+
+function buildCards() {
+  const container = document.getElementById('computeCards');
+  container.innerHTML = '';
+  TIERS.forEach(tier => {
+    const card = document.createElement('div');
+    card.className = 'compute-card' + (tier.id === selectedTier ? ' selected' : '');
+    card.dataset.id = tier.id;
+    card.innerHTML = `
+      <div class="card-header">
+        <span class="card-name">${tier.name}</span>
+        <span class="card-cost">${tier.cost}</span>
+      </div>
+      <div class="card-hw">${tier.hw}</div>
+      <div class="card-rate">Rate: <span id="rate-${tier.id}">${fmtRate(tier.rates[selectedAlgo])}</span></div>
+    `;
+    card.addEventListener('click', () => {
+      selectedTier = tier.id;
+      buildCards();
+      recalc();
+    });
+    container.appendChild(card);
+  });
+}
+
+function updateRates() {
+  TIERS.forEach(tier => {
+    const el = document.getElementById('rate-' + tier.id);
+    if (el) el.textContent = fmtRate(tier.rates[selectedAlgo]);
+  });
+}
+
+// ── Algo toggle ───────────────────────────────────────────────────────────────
+
+function buildAlgoToggle() {
+  document.querySelectorAll('.algo-btn').forEach(btn => {
+    btn.classList.toggle('selected', btn.dataset.algo === selectedAlgo);
+    btn.addEventListener('click', () => {
+      selectedAlgo = btn.dataset.algo;
+      buildAlgoToggle();
+      updateRates();
+      document.getElementById('algoNote').textContent = ALGO_NOTES[selectedAlgo];
+      recalc();
+    });
+  });
+  document.getElementById('algoNote').textContent = ALGO_NOTES[selectedAlgo];
+}
+
+// ── Requirements ──────────────────────────────────────────────────────────────
+
+function buildRequirements() {
+  const container = document.getElementById('requirements');
+  container.innerHTML = '';
+  REQS.forEach(req => {
+    const div = document.createElement('div');
+    div.className = 'req' + (req.bonus ? ' bonus' : '');
+    div.id = 'req-' + req.id;
+    div.innerHTML = `<span class="req-icon">✗</span><span>${req.label}</span>`;
+    container.appendChild(div);
+  });
+}
+
+function updateRequirements(pw) {
+  REQS.forEach(req => {
+    const el = document.getElementById('req-' + req.id);
+    if (!el) return;
+    const met = req.test(pw);
+    el.classList.toggle('met', met);
+    el.querySelector('.req-icon').textContent = met ? '✓' : '✗';
+  });
+}
+
+// ── Cracking time ─────────────────────────────────────────────────────────────
+
+function getCharPool(pw) {
+  let pool = 0;
+  if (/[a-z]/.test(pw)) pool += 26;
+  if (/[A-Z]/.test(pw)) pool += 26;
+  if (/[0-9]/.test(pw)) pool += 10;
+  if (/[^A-Za-z0-9]/.test(pw)) pool += 33;
+  return pool || 26;
+}
+
+function calcSeconds(pw, hashRate) {
+  const len = pw.length;
+  if (len === 0) return 0;
+  const pool    = BigInt(getCharPool(pw));
+  const keyspace = pool ** BigInt(len);
+  const expected = keyspace / 2n;
+  const rateInt  = BigInt(Math.round(hashRate));
+  if (rateInt === 0n) return Infinity;
+  const secs = expected / rateInt;
+  if (secs > BigInt('1' + '0'.repeat(30))) return 1e30;
+  return Number(secs);
+}
+
+function formatTime(secs) {
+  if (secs < 1)        return ['< 1',                'second'];
+  if (secs < 60)       return [Math.round(secs) + '',            secs < 2 ? 'second' : 'seconds'];
+  if (secs < 3600)     { const m = Math.round(secs/60);   return [m+'', m===1?'minute':'minutes']; }
+  if (secs < 86400)    { const h = Math.round(secs/3600); return [h+'', h===1?'hour':'hours']; }
+  if (secs < 2592000)  { const d = Math.round(secs/86400);return [d+'', d===1?'day':'days']; }
+  if (secs < 31536000) { const mo=Math.round(secs/2592000);return [mo+'',mo===1?'month':'months']; }
+  const yr = secs / 31536000;
+  if (yr < 1000)       return [Math.round(yr)+'',         Math.round(yr)===1?'year':'years'];
+  const cent = yr / 100;
+  if (cent < 10000)    return [Math.round(cent).toLocaleString(), Math.round(cent)===1?'century':'centuries'];
+  const mill = yr / 1000;
+  if (mill < 1e10)     return [Math.round(mill).toLocaleString(), 'millennia'];
+  return ['longer than', 'the universe'];
+}
+
+function strengthScore(secs) {
+  if (secs <= 0) return 0;
+  const s = Math.log10(Math.max(secs, 0.001));
+  return Math.min(10, Math.max(0, s / 1.5));
+}
+
+const STRENGTH_LEVELS = [
+  { pct: 15,  label: 'Very Weak',   color: '#ff3366' },
+  { pct: 35,  label: 'Weak',        color: '#ff6633' },
+  { pct: 55,  label: 'Fair',        color: '#ff8c00' },
+  { pct: 70,  label: 'Good',        color: '#ffd700' },
+  { pct: 85,  label: 'Strong',      color: '#88ff44' },
+  { pct: 101, label: 'Very Strong', color: '#00ff88' },
+];
+
+function getStrengthLevel(pct) {
+  return STRENGTH_LEVELS.find(l => pct <= l.pct) || STRENGTH_LEVELS.at(-1);
+}
+
+function getTimeColor(secs) {
+  if (secs < 60)       return '#ff3366';
+  if (secs < 86400)    return '#ff6633';
+  if (secs < 2592000)  return '#ff8c00';
+  if (secs < 31536000) return '#ffd700';
+  if (secs < 3.15e10)  return '#88ff44';
+  return '#00ff88';
+}
+
+// ── Recalc ────────────────────────────────────────────────────────────────────
+
+function recalc() {
+  const pw       = document.getElementById('pwInput').value;
+  const tier     = TIERS.find(t => t.id === selectedTier);
+  const hashRate = tier.rates[selectedAlgo];
+
+  document.getElementById('pwLen').textContent   = pw.length;
+  document.getElementById('poolSize').textContent = pw.length > 0 ? getCharPool(pw) + ' chars' : '—';
+
+  updateRequirements(pw);
+
+  const secs = calcSeconds(pw, hashRate);
+
+  const timeValEl   = document.getElementById('timeValue');
+  const timeUnitEl  = document.getElementById('timeUnit');
+  const timeCtxEl   = document.getElementById('timeContext');
+  const costDisplay = document.getElementById('costDisplay');
+  const costAmount  = document.getElementById('costAmount');
+  const costLabel   = document.getElementById('costLabel');
+  const barEl       = document.getElementById('strengthBar');
+  const lblEl       = document.getElementById('strengthLabel');
+
+  if (pw.length === 0) {
+    timeValEl.textContent      = '—';
+    timeUnitEl.textContent     = '';
+    timeValEl.style.color      = 'var(--text-dim)';
+    timeValEl.style.textShadow = 'none';
+    timeUnitEl.style.color     = 'var(--text-dim)';
+    timeCtxEl.textContent      = 'Enter a password to see results';
+    costDisplay.style.display  = 'none';
+    barEl.style.width          = '0%';
+    barEl.style.background     = 'var(--red)';
+    lblEl.textContent          = '';
+    return;
+  }
+
+  const [val, unit] = formatTime(secs);
+  timeValEl.textContent  = val;
+  timeUnitEl.textContent = unit;
+
+  const color = getTimeColor(secs);
+  timeValEl.style.color      = color;
+  timeValEl.style.textShadow = `0 0 30px ${color}88`;
+  timeUnitEl.style.color     = color;
+
+  // Cost
+  const totalCost   = tier.costPerHour * (secs / 3600);
+  const costFormatted = formatCost(totalCost);
+  if (costFormatted) {
+    costAmount.textContent    = costFormatted;
+    costLabel.textContent     = 'estimated electricity / rental cost';
+    costDisplay.style.display = 'block';
+  } else {
+    costDisplay.style.display = 'none';
+  }
+
+  // Context line
+  const pool = getCharPool(pw);
+  const ks   = BigInt(pool) ** BigInt(pw.length);
+  let ksStr;
+  if (ks > BigInt(1e24)) ksStr = ks.toString().length + '-digit number';
+  else ksStr = Number(ks).toExponential(1) + ' combos';
+  timeCtxEl.textContent = `${ksStr} · ${fmtRate(hashRate)} attack speed`;
+
+  // Strength bar
+  const score = strengthScore(secs);
+  const pct   = Math.round(score * 10);
+  const level = getStrengthLevel(pct);
+  barEl.style.width      = pct + '%';
+  barEl.style.background = level.color;
+  lblEl.textContent      = level.label;
+  lblEl.style.color      = level.color;
+}
+
+// ── Init ──────────────────────────────────────────────────────────────────────
+
+buildCards();
+buildAlgoToggle();
+buildRequirements();
+recalc();
+
+document.getElementById('pwInput').addEventListener('input', recalc);
+
+document.getElementById('eyeBtn').addEventListener('click', () => {
+  const inp = document.getElementById('pwInput');
+  const hidden = inp.type === 'password';
+  inp.type = hidden ? 'text' : 'password';
+  document.getElementById('eyeBtn').textContent = hidden ? '🙈' : '👁';
+});
+</script>
+</body>
+</html>

@@ -1,0 +1,527 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Sources, Assumptions &amp; Calculations — Password Strength Calculator</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;700&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --bg:       #0a0a0f;
+    --bg2:      #0f0f1a;
+    --bg3:      #141428;
+    --border:   #252545;
+    --cyan:     #00d4ff;
+    --green:    #00ff88;
+    --yellow:   #ffd700;
+    --red:      #ff3366;
+    --dim:      #4a4a6e;
+    --text:     #dcdcf8;
+    --text-dim: #8888b8;
+  }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'JetBrains Mono', 'Courier New', monospace;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 32px 20px 60px;
+    line-height: 1.7;
+  }
+
+  /* ── Back link ── */
+  .back-link {
+    align-self: flex-start;
+    max-width: 860px;
+    width: 100%;
+    margin-bottom: 28px;
+  }
+  .back-link a {
+    color: var(--cyan);
+    text-decoration: none;
+    font-size: 0.8rem;
+    letter-spacing: 0.1em;
+    transition: text-shadow 0.2s;
+  }
+  .back-link a:hover {
+    text-shadow: 0 0 10px rgba(0,212,255,0.6);
+  }
+
+  /* ── Header ── */
+  header {
+    text-align: center;
+    margin-bottom: 40px;
+    max-width: 860px;
+    width: 100%;
+  }
+  header h1 {
+    font-size: 1.5rem;
+    letter-spacing: 0.15em;
+    color: var(--cyan);
+    text-shadow: 0 0 20px rgba(0,212,255,0.45);
+    text-transform: uppercase;
+    margin-bottom: 8px;
+  }
+  header p {
+    font-size: 0.82rem;
+    color: var(--text-dim);
+    letter-spacing: 0.05em;
+  }
+
+  /* ── Content wrapper ── */
+  .content {
+    width: 100%;
+    max-width: 860px;
+    display: flex;
+    flex-direction: column;
+    gap: 28px;
+  }
+
+  /* ── Section card ── */
+  .card {
+    background: var(--bg2);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 28px 32px;
+  }
+  .card h2 {
+    font-size: 0.78rem;
+    letter-spacing: 0.2em;
+    color: var(--cyan);
+    text-transform: uppercase;
+    border-bottom: 1px solid var(--border);
+    padding-bottom: 10px;
+    margin-bottom: 20px;
+  }
+  .card h3 {
+    font-size: 0.82rem;
+    color: var(--green);
+    letter-spacing: 0.1em;
+    margin: 22px 0 10px;
+  }
+  .card h3:first-of-type { margin-top: 0; }
+
+  p, li {
+    font-size: 0.82rem;
+    color: var(--text);
+    line-height: 1.8;
+  }
+  ul, ol {
+    padding-left: 20px;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+  li::marker { color: var(--cyan); }
+
+  a {
+    color: var(--cyan);
+    text-decoration: none;
+  }
+  a:hover { text-shadow: 0 0 8px rgba(0,212,255,0.5); }
+
+  .dim { color: var(--text-dim); }
+  .yellow { color: var(--yellow); }
+  .green  { color: var(--green); }
+  .red    { color: var(--red); }
+
+  /* ── Tables ── */
+  .table-wrap {
+    overflow-x: auto;
+    margin: 14px 0;
+  }
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 0.78rem;
+  }
+  thead tr {
+    background: var(--bg3);
+    border-bottom: 2px solid var(--border);
+  }
+  th {
+    text-align: left;
+    padding: 9px 14px;
+    color: var(--text-dim);
+    letter-spacing: 0.1em;
+    font-weight: 700;
+    white-space: nowrap;
+  }
+  td {
+    padding: 9px 14px;
+    border-bottom: 1px solid var(--border);
+    color: var(--text);
+    vertical-align: top;
+  }
+  tr:last-child td { border-bottom: none; }
+  tr:hover td { background: rgba(255,255,255,0.02); }
+  td.num { color: var(--yellow); font-weight: 700; white-space: nowrap; }
+  td.dim { color: var(--text-dim); }
+  td.warn { color: var(--red); }
+
+  /* ── Formula block ── */
+  .formula-block {
+    background: var(--bg3);
+    border: 1px solid var(--border);
+    border-left: 3px solid var(--cyan);
+    border-radius: 4px;
+    padding: 16px 20px;
+    margin: 14px 0;
+    font-size: 0.82rem;
+    line-height: 2;
+    color: var(--green);
+    overflow-x: auto;
+    white-space: pre;
+  }
+
+  /* ── Callout ── */
+  .callout {
+    background: rgba(255, 51, 102, 0.07);
+    border: 1px solid rgba(255, 51, 102, 0.3);
+    border-left: 3px solid var(--red);
+    border-radius: 4px;
+    padding: 14px 18px;
+    margin: 14px 0;
+    font-size: 0.8rem;
+    color: var(--text);
+  }
+  .callout strong { color: var(--red); }
+  .callout.note {
+    background: rgba(0,212,255,0.05);
+    border-color: rgba(0,212,255,0.25);
+    border-left-color: var(--cyan);
+  }
+  .callout.note strong { color: var(--cyan); }
+
+  /* ── Footer ── */
+  footer {
+    margin-top: 40px;
+    font-size: 0.7rem;
+    color: var(--text-dim);
+    text-align: center;
+    max-width: 860px;
+    line-height: 1.7;
+  }
+</style>
+</head>
+<body>
+
+<div class="back-link">
+  <a href="index.html">&#x2190; Back to Calculator</a>
+</div>
+
+<header>
+  <h1>&#x1F4CA; Sources, Assumptions &amp; Calculations</h1>
+  <p>How the numbers in the Password Strength Calculator are derived</p>
+</header>
+
+<div class="content">
+
+  <!-- ── 1. Formula ── -->
+  <div class="card">
+    <h2>01 &mdash; Core Cracking Time Formula</h2>
+    <p>The calculator models a worst-case <strong>offline brute-force attack</strong>: an attacker who has
+       stolen a hashed password database and is trying every possible combination locally,
+       limited only by their hardware speed.</p>
+
+    <div class="formula-block">keyspace         = character_pool_size ^ password_length
+
+expected_guesses = keyspace / 2
+                 ↑ 50th percentile — on average the password is found
+                   after half the search space has been exhausted
+
+time_seconds     = expected_guesses / hash_rate_per_second</div>
+
+    <p>JavaScript's native <code>BigInt</code> is used for the exponentiation step to avoid
+       floating-point overflow on long passwords (e.g. 30+ chars produce numbers far exceeding
+       <code>Number.MAX_SAFE_INTEGER</code>).</p>
+
+    <h3>Character Pool Sizing</h3>
+    <p>The pool is determined by scanning the actual characters typed — not by what the user
+       claims to have used. Only classes that appear count toward the pool.</p>
+
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>Character class</th>
+            <th>Characters</th>
+            <th>Pool contribution</th>
+            <th>Running total</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr><td>Lowercase letters</td><td class="dim">a – z</td><td class="num">26</td><td class="num">26</td></tr>
+          <tr><td>Uppercase letters</td><td class="dim">A – Z</td><td class="num">26</td><td class="num">52</td></tr>
+          <tr><td>Digits</td><td class="dim">0 – 9</td><td class="num">10</td><td class="num">62</td></tr>
+          <tr><td>Special / symbols</td><td class="dim">All printable ASCII not in the above, incl. space<br><span class="dim">!"#$%&amp;'()*+,-./:;&lt;=&gt;?@[\]^_`{|}~ and space</span></td><td class="num">33</td><td class="num">95</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="callout note">
+      <strong>Note:</strong> 95 is the total count of printable ASCII characters (codes 32–126).
+      Subtracting the 62 alphanumeric characters leaves 33 special characters, which matches the set above.
+    </div>
+  </div>
+
+  <!-- ── 2. Hash rates ── -->
+  <div class="card">
+    <h2>02 &mdash; GPU Hash Rate Benchmarks</h2>
+    <p>All rates come from <strong>hashcat</strong> benchmarks (<code>hashcat -b</code>), the industry
+       standard tool for measuring offline password-cracking throughput. Community-published results
+       are widely cross-referenced across security research and CTF communities.</p>
+
+    <h3>Primary Source</h3>
+    <ul>
+      <li>hashcat benchmark wiki and community gists — e.g.
+          <a href="https://gist.github.com/Chick3nman/bb22b28ec4ddec0cb5f59df97c994db4" target="_blank" rel="noopener">
+          Chick3nman's RTX 4090 benchmark (GitHub Gist)</a></li>
+      <li>NVIDIA published throughput comparisons for A100 vs H100:
+          <a href="https://www.nvidia.com/en-us/data-center/h100/" target="_blank" rel="noopener">nvidia.com/h100</a></li>
+    </ul>
+
+    <h3>RTX 4090 (directly benchmarked)</h3>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr><th>Algorithm</th><th>Rate</th><th>Confidence</th></tr>
+        </thead>
+        <tbody>
+          <tr><td>MD5</td><td class="num">164 GH/s</td><td class="green">High — widely published hashcat benchmark</td></tr>
+          <tr><td>SHA-256</td><td class="num">22 GH/s</td><td class="green">High — widely published hashcat benchmark</td></tr>
+          <tr><td>bcrypt (cost 10)</td><td class="num">24,000 H/s</td><td class="green">High — widely published hashcat benchmark</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h3>AWS p4d.24xlarge — 8× NVIDIA A100 (extrapolated)</h3>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr><th>Algorithm</th><th>Per-card rate</th><th>8-card total</th><th>Confidence</th></tr>
+        </thead>
+        <tbody>
+          <tr><td>MD5</td><td class="num">~81 GH/s</td><td class="num">648 GH/s</td><td class="yellow">Medium — A100 is ~3–4× RTX 3090; limited public bcrypt data</td></tr>
+          <tr><td>SHA-256</td><td class="num">~9 GH/s</td><td class="num">72 GH/s</td><td class="yellow">Medium — extrapolated from FP32 relative throughput</td></tr>
+          <tr><td>bcrypt (cost 10)</td><td class="num">~12,000 H/s</td><td class="num">96,000 H/s</td><td class="warn">Lower — bcrypt is memory-latency bound; fewer public A100 benchmarks exist</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h3>xAI Colossus — 100,000× NVIDIA H100 (extrapolated)</h3>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr><th>Algorithm</th><th>Per-card rate</th><th>Cluster total</th><th>Confidence</th></tr>
+        </thead>
+        <tbody>
+          <tr><td>MD5</td><td class="num">~200 GH/s</td><td class="num">20 PH/s</td><td class="yellow">Medium — H100 is ~1.5–3× A100 depending on workload</td></tr>
+          <tr><td>SHA-256</td><td class="num">~20 GH/s</td><td class="num">2 PH/s</td><td class="yellow">Medium — extrapolated from NVIDIA H100 spec comparisons</td></tr>
+          <tr><td>bcrypt (cost 10)</td><td class="num">~60,000 H/s</td><td class="num">6 GH/s</td><td class="warn">Lower — bcrypt speedup over A100 is modest due to memory bottleneck</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="callout">
+      <strong>Caveat:</strong> A100 and H100 bcrypt rates are extrapolated from architecture comparisons,
+      not from directly observed <code>hashcat -b</code> runs on those GPUs. These GPUs are expensive
+      enough that few researchers publish bcrypt benchmarks for them. The actual rates could be
+      meaningfully higher or lower.
+    </div>
+  </div>
+
+  <!-- ── 3. Cost ── -->
+  <div class="card">
+    <h2>03 &mdash; Cost Estimates</h2>
+
+    <h3>Hardware Tiers — Electricity Only</h3>
+    <p>Hardware purchase cost is excluded (the attacker already owns the machine). The running cost
+       is modeled as electricity at the <strong>U.S. EIA average residential rate of $0.12/kWh</strong>
+       (2024 average; source: <a href="https://www.eia.gov/electricity/monthly/" target="_blank" rel="noopener">U.S. Energy Information Administration</a>).</p>
+
+    <div class="formula-block">cost_per_hour = power_draw_watts / 1000 × $0.12</div>
+
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr><th>Tier</th><th>Assumed draw</th><th>Calculation</th><th>$/hr</th></tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>Laptop (integrated GPU)</td>
+            <td class="dim">~50 W</td>
+            <td class="dim">0.050 kW × $0.12</td>
+            <td class="num">$0.006</td>
+          </tr>
+          <tr>
+            <td>Gaming PC (RTX 4090)</td>
+            <td class="dim">~500 W</td>
+            <td class="dim">0.500 kW × $0.12</td>
+            <td class="num">$0.060</td>
+          </tr>
+          <tr>
+            <td>Hacker Rig (8× RTX 4090)</td>
+            <td class="dim">~4,000 W</td>
+            <td class="dim">4.000 kW × $0.12</td>
+            <td class="num">$0.480</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h3>Cloud Tiers — On-Demand Rental</h3>
+    <p>Prices are AWS on-demand rates for US-East-1, as published at
+       <a href="https://aws.amazon.com/ec2/pricing/on-demand/" target="_blank" rel="noopener">aws.amazon.com/ec2/pricing/on-demand/</a> (early 2025).</p>
+
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr><th>Tier</th><th>Instance</th><th>$/hr</th><th>Notes</th></tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>Cloud Server</td>
+            <td class="dim">1× p4d.24xlarge</td>
+            <td class="num">$32.77</td>
+            <td class="dim">AWS list price, on-demand</td>
+          </tr>
+          <tr>
+            <td>GPU Cluster</td>
+            <td class="dim">100× p4d.24xlarge</td>
+            <td class="num">$3,277</td>
+            <td class="dim">100 × $32.77; linear scaling. Reserved pricing would be lower.</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h3>xAI Colossus — Estimated</h3>
+    <p>xAI's Colossus cluster is not available for public rental. The cost is estimated from
+       spot/on-demand H100 rental prices on the open GPU market:</p>
+    <ul>
+      <li>Market providers (Lambda Labs, CoreWeave, Vast.ai): ~$2.00–$3.50 per H100 per hour as of early 2025</li>
+      <li>Estimate used: <strong>$2.50/H100/hr</strong></li>
+      <li>Calculation: 100,000 × $2.50 = <span class="yellow">$250,000/hr</span></li>
+    </ul>
+
+    <div class="callout">
+      <strong>Caveat:</strong> The true operating cost of Colossus would also include capital
+      amortization (~$25,000–$40,000 per H100 at 2024 list prices), networking, cooling, and
+      facilities — making the real cost substantially higher. The $250,000/hr figure represents
+      a conservative <em>floor</em>, not a ceiling.
+    </div>
+
+    <h3>Total Crack Cost Formula</h3>
+    <div class="formula-block">total_cost = cost_per_hour × (time_seconds / 3600)</div>
+    <p>This is the expected cost at 50th percentile (median attempt). The attacker could get
+       lucky and spend half as much, or unlucky and spend up to twice as much.</p>
+  </div>
+
+  <!-- ── 4. Assumptions ── -->
+  <div class="card">
+    <h2>04 &mdash; Key Assumptions &amp; Limitations</h2>
+
+    <h3>What this calculator assumes</h3>
+    <ol>
+      <li><strong>Offline attack only.</strong> The attacker has already obtained your hashed
+          password (e.g. from a data breach) and is cracking it locally. Online attacks
+          against a live login form are rate-limited by the server and take orders of magnitude
+          longer.</li>
+      <li><strong>Uniform random brute force.</strong> The attacker tries every combination
+          in the character space systematically. Real attackers often use smarter strategies
+          (see limitations below).</li>
+      <li><strong>Attacker knows the character set.</strong> For example, if your password
+          contains only lowercase letters, the attacker only searches that space. This is a
+          common and reasonable attacker assumption post-breach.</li>
+      <li><strong>50th percentile (median).</strong> On average, a password is found after
+          half the keyspace has been searched. The 100th percentile (worst case for attacker)
+          is exactly double the time shown.</li>
+      <li><strong>bcrypt cost factor = 10.</strong> This is the default in many popular
+          frameworks: Django, Rails, Spring Security, PHP's <code>password_hash()</code>.
+          Cost factor 12 is ~4× slower; cost factor 14 is ~16× slower.</li>
+      <li><strong>Single GPU type per tier.</strong> Real clusters mix hardware generations.
+          The rates shown assume identical GPUs across the tier.</li>
+    </ol>
+
+    <h3>What this calculator does NOT model</h3>
+    <ul>
+      <li><strong>Dictionary attacks.</strong> Common words, phrases, and patterns (e.g.
+          <code>P@ssw0rd</code>) are cracked almost instantly regardless of what the complexity
+          score shows, because attackers maintain wordlists of billions of known passwords.</li>
+      <li><strong>Rule-based attacks.</strong> Hashcat rules can mutate wordlist entries
+          (capitalize first letter, append a year, replace 'a' with '@') — dramatically
+          extending effective dictionary coverage.</li>
+      <li><strong>Rainbow tables.</strong> Precomputed hash lookups for unsalted algorithms.
+          bcrypt uses per-password salts, making rainbow tables ineffective. MD5/SHA-256
+          without salting are vulnerable.</li>
+      <li><strong>Password re-use.</strong> If you use the same password on multiple sites
+          and one is breached in plaintext, length and complexity are irrelevant.</li>
+      <li><strong>Side-channel and social engineering attacks.</strong> No amount of
+          password complexity protects against phishing or keyloggers.</li>
+    </ul>
+
+    <div class="callout">
+      <strong>Bottom line:</strong> The times shown are accurate for random passwords against
+      an attacker doing pure brute force. For passwords made of real words, names, or common
+      substitutions, assume the actual crack time is far shorter than displayed.
+    </div>
+  </div>
+
+  <!-- ── 5. Example calculations ── -->
+  <div class="card">
+    <h2>05 &mdash; Worked Examples</h2>
+
+    <h3>Example A: <span class="dim">"cat"</span> — Gaming PC, bcrypt</h3>
+    <div class="formula-block">Pool:             26 (lowercase only)
+Length:           3
+Keyspace:         26³ = 17,576
+Expected guesses: 17,576 / 2 = 8,788
+Hash rate:        24,000 H/s (RTX 4090, bcrypt cost 10)
+Time:             8,788 / 24,000 ≈ 0.37 seconds  →  "< 1 second"</div>
+
+    <h3>Example B: <span class="dim">"Tr0ub4dor&3"</span> — Gaming PC, bcrypt</h3>
+    <div class="formula-block">Pool:             95 (lower + upper + digits + symbols)
+Length:           11
+Keyspace:         95¹¹ = 5.69 × 10²¹
+Expected guesses: 2.84 × 10²¹
+Hash rate:        24,000 H/s
+Time:             2.84 × 10²¹ / 24,000 ≈ 1.18 × 10¹⁷ seconds
+                  ≈ 3.75 billion years</div>
+
+    <h3>Example C: <span class="dim">"Tr0ub4dor&3"</span> — xAI Colossus, MD5</h3>
+    <div class="formula-block">Pool:             95
+Length:           11
+Keyspace:         95¹¹ = 5.69 × 10²¹
+Expected guesses: 2.84 × 10²¹
+Hash rate:        20 × 10¹⁵ H/s (20 PH/s)
+Time:             2.84 × 10²¹ / 20 × 10¹⁵ ≈ 142,450 seconds
+                  ≈ 40 hours
+
+Cost:             $250,000/hr × (142,450 / 3600) ≈ $9.9 million</div>
+
+    <div class="callout note">
+      <strong>Insight:</strong> This illustrates why algorithm choice matters enormously.
+      The same password takes <em>billions of years</em> against bcrypt on a gaming PC,
+      but only <em>40 hours</em> against MD5 on Colossus — a difference of roughly
+      10<sup>14</sup>×. This is why modern systems use slow hashing algorithms.
+    </div>
+  </div>
+
+</div><!-- /.content -->
+
+<footer>
+  This page is provided for transparency and educational purposes. All figures are estimates based
+  on publicly available benchmarks and pricing as of early 2025. GPU market prices and cloud rates
+  change frequently — check primary sources for current figures.
+</footer>
+
+</body>
+</html>
