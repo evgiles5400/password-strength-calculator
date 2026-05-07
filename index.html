@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" class="theme-dark font-normal">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -23,6 +23,17 @@
     --dim: #4a4a6e;
     --text: #dcdcf8;
     --text-dim: #8888b8;
+    --card-hover-bg: #18182e;
+    --card-selected-bg: #0d1a2a;
+    --algo-selected-bg: #0a1f14;
+    --input-bg: #0d0d22;
+    --compute-title: #ff8877;
+    --str-1: #ff3366;
+    --str-2: #ff6633;
+    --str-3: #ff8c00;
+    --str-4: #ffd700;
+    --str-5: #88ff44;
+    --str-6: #00ff88;
   }
 
   body {
@@ -87,7 +98,7 @@
     grid-column: 1;
     grid-row: 1 / 3;
   }
-  .compute-panel .panel-title { color: #ff8877; border-color: rgba(255,120,80,0.25); }
+  .compute-panel .panel-title { color: var(--compute-title); border-color: rgba(255,120,80,0.25); }
 
   /* Compute cards */
   .compute-cards {
@@ -106,12 +117,12 @@
   }
   .compute-card:hover {
     border-color: var(--dim);
-    background: #18182e;
+    background: var(--card-hover-bg);
   }
   .compute-card.selected {
     border-color: var(--cyan);
     box-shadow: 0 0 12px rgba(0,212,255,0.2), inset 0 0 12px rgba(0,212,255,0.05);
-    background: #0d1a2a;
+    background: var(--card-selected-bg);
   }
   .card-header {
     display: flex;
@@ -169,7 +180,7 @@
   .algo-btn.selected {
     border-color: var(--green);
     color: var(--green);
-    background: #0a1f14;
+    background: var(--algo-selected-bg);
     box-shadow: 0 0 8px rgba(0,255,136,0.15);
   }
   .algo-note {
@@ -230,7 +241,7 @@
     transition: color 0.3s;
   }
   .cost-display .cost-amount {
-    font-size: 1.1rem;
+    font-size: 1.8rem;
     font-weight: bold;
     color: var(--yellow);
   }
@@ -238,7 +249,7 @@
     font-size: 0.75rem;
     color: var(--text-dim);
     display: block;
-    margin-top: 2px;
+    margin-top: 4px;
   }
 
   .time-context {
@@ -317,16 +328,12 @@
   }
 
   .pw-row {
-    display: flex;
-    gap: 20px;
-    align-items: flex-start;
-    flex-wrap: wrap;
+    display: block;
   }
 
   /* Input group */
   .pw-input-group {
-    flex: 1;
-    min-width: 220px;
+    width: 100%;
   }
   .pw-input-wrap {
     position: relative;
@@ -335,7 +342,7 @@
   }
   .pw-input {
     width: 100%;
-    background: #0d0d22;
+    background: var(--input-bg);
     border: 2px solid var(--dim);
     border-radius: 6px;
     padding: 13px 48px 13px 16px;
@@ -378,10 +385,7 @@
     display: flex;
     flex-wrap: wrap;
     gap: 8px 18px;
-    flex: 2;
-    min-width: 280px;
-    align-content: flex-start;
-    padding-top: 4px;
+    margin-bottom: 12px;
   }
   .req {
     display: flex;
@@ -395,13 +399,21 @@
   .req.met { color: var(--green); }
   .req.bonus.met { color: var(--cyan); }
   .req-icon {
-    font-size: 0.85rem;
-    width: 14px;
+    font-size: 1.05rem;
+    font-weight: bold;
+    width: 16px;
     text-align: center;
     transition: all 0.2s;
+    color: var(--red);
   }
-  .req.met .req-icon { text-shadow: 0 0 8px rgba(0,255,136,0.7); }
-  .req.bonus.met .req-icon { text-shadow: 0 0 8px rgba(0,212,255,0.7); }
+  .req.met .req-icon {
+    color: var(--green);
+    text-shadow: 0 0 10px rgba(0,255,136,0.8);
+  }
+  .req.bonus.met .req-icon {
+    color: var(--cyan);
+    text-shadow: 0 0 10px rgba(0,212,255,0.8);
+  }
 
   /* Footer */
   footer {
@@ -412,6 +424,121 @@
     max-width: 760px;
     line-height: 1.7;
     letter-spacing: 0.03em;
+  }
+
+  /* ── Font size scaling ── */
+  html.font-normal { font-size: 16px; }
+  html.font-large  { font-size: 18px; }
+  html.font-xl     { font-size: 20px; }
+  html.font-xxl    { font-size: 24px; }
+
+  /* ── Themes ── */
+  .theme-dark {
+    --bg: #0a0a0f; --bg2: #0f0f1a; --bg3: #141428; --border: #252545;
+    --cyan: #00d4ff; --green: #00ff88; --red: #ff3366; --orange: #ff8c00;
+    --yellow: #ffd700; --dim: #4a4a6e; --text: #dcdcf8; --text-dim: #8888b8;
+    --card-hover-bg: #18182e; --card-selected-bg: #0d1a2a;
+    --algo-selected-bg: #0a1f14; --input-bg: #0d0d22;
+    --compute-title: #ff8877;
+    --str-1: #ff3366; --str-2: #ff6633; --str-3: #ff8c00;
+    --str-4: #ffd700; --str-5: #88ff44; --str-6: #00ff88;
+  }
+
+  .theme-light {
+    --bg: #f4f4f8; --bg2: #ffffff; --bg3: #eaeaf2; --border: #c0c0d8;
+    --cyan: #0070a8; --green: #007d30; --red: #cc1133; --orange: #c06000;
+    --yellow: #8a6400; --dim: #9090b0; --text: #1a1a2e; --text-dim: #52526e;
+    --card-hover-bg: #e0e0ee; --card-selected-bg: #d0e8f4;
+    --algo-selected-bg: #c8f0d8; --input-bg: #ffffff;
+    --compute-title: #c04422;
+    --str-1: #cc1133; --str-2: #c04422; --str-3: #a05400;
+    --str-4: #8a6400; --str-5: #3a9400; --str-6: #007d30;
+  }
+
+  .theme-high-contrast {
+    --bg: #000000; --bg2: #0a0a0a; --bg3: #111111; --border: #ffffff;
+    --cyan: #00ffff; --green: #00ff00; --red: #ff2244; --orange: #ff8800;
+    --yellow: #ffff00; --dim: #aaaaaa; --text: #ffffff; --text-dim: #cccccc;
+    --card-hover-bg: #1a1a1a; --card-selected-bg: #003344;
+    --algo-selected-bg: #003300; --input-bg: #000000;
+    --compute-title: #ff6644;
+    --str-1: #ff2244; --str-2: #ff5500; --str-3: #ff8800;
+    --str-4: #ffff00; --str-5: #00ff00; --str-6: #00ff88;
+  }
+
+  /* ── Preferences bar ── */
+  .prefs-bar {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 12px 20px;
+    margin-top: 14px;
+    flex-wrap: wrap;
+  }
+  .prefs-group {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .prefs-label {
+    font-size: 0.68rem;
+    letter-spacing: 0.15em;
+    color: var(--text-dim);
+    text-transform: uppercase;
+    margin-right: 2px;
+  }
+  .pref-btn {
+    background: var(--bg3);
+    border: 1px solid var(--border);
+    border-radius: 4px;
+    padding: 5px 10px;
+    font-family: 'JetBrains Mono', 'Courier New', monospace;
+    font-size: 0.72rem;
+    color: var(--text-dim);
+    cursor: pointer;
+    transition: border-color 0.15s, color 0.15s, background 0.15s;
+    letter-spacing: 0.05em;
+  }
+  .pref-btn:hover { border-color: var(--dim); color: var(--text); }
+  .pref-btn.active {
+    border-color: var(--cyan);
+    color: var(--cyan);
+    background: var(--card-selected-bg);
+  }
+  #presentBtn.active {
+    border-color: var(--orange);
+    color: var(--orange);
+  }
+
+  /* ── Presentation mode ── */
+  html.presenting body {
+    padding: 20px 28px 32px;
+  }
+  html.presenting .main-grid {
+    max-width: 100%;
+    grid-template-columns: 400px 1fr;
+    gap: 24px;
+  }
+  html.presenting .panel {
+    padding: 28px 32px;
+  }
+  html.presenting .time-panel {
+    min-height: 320px;
+  }
+  html.presenting .time-value {
+    font-size: 6rem;
+  }
+  html.presenting .time-unit {
+    font-size: 1.8rem;
+  }
+  html.presenting header h1 {
+    font-size: 2rem;
+  }
+  html.presenting .compute-card {
+    padding: 13px 16px;
+  }
+  html.presenting footer {
+    display: none;
   }
 
   /* Responsive */
@@ -432,6 +559,24 @@
 <header>
   <h1>&#x1F512; Password Strength Calculator</h1>
   <p>See how long it would take an attacker to crack your password — and how much it would cost</p>
+  <div class="prefs-bar">
+    <div class="prefs-group">
+      <span class="prefs-label">Theme</span>
+      <button class="pref-btn theme-btn" data-theme="dark">🌙 Dark</button>
+      <button class="pref-btn theme-btn" data-theme="light">☀️ Light</button>
+      <button class="pref-btn theme-btn" data-theme="high-contrast">⚡ Contrast</button>
+    </div>
+    <div class="prefs-group">
+      <span class="prefs-label">Text Size</span>
+      <button class="pref-btn size-btn" data-size="normal">Normal</button>
+      <button class="pref-btn size-btn" data-size="large">Large</button>
+      <button class="pref-btn size-btn" data-size="xl">XL</button>
+      <button class="pref-btn size-btn" data-size="xxl">XXL</button>
+    </div>
+    <div class="prefs-group">
+      <button class="pref-btn" id="presentBtn">⛶ Present</button>
+    </div>
+  </div>
 </header>
 
 <div class="main-grid">
@@ -465,6 +610,7 @@
     <div class="panel-title">🛡 Your Defense</div>
     <div class="pw-row">
       <div class="pw-input-group">
+        <div class="requirements" id="requirements"></div>
         <div class="start-hint" id="startHint">
           <span class="start-hint-arrow">▶</span> Type a password to get started
         </div>
@@ -480,7 +626,6 @@
           Character pool: <span id="poolSize">—</span>
         </div>
       </div>
-      <div class="requirements" id="requirements"></div>
     </div>
 
     <hr class="algo-divider">
@@ -660,7 +805,7 @@ function buildRequirements() {
     const div = document.createElement('div');
     div.className = 'req' + (req.bonus ? ' bonus' : '');
     div.id = 'req-' + req.id;
-    div.innerHTML = `<span class="req-icon">✗</span><span>${req.label}</span>`;
+    div.innerHTML = `<span class="req-icon">✘</span><span>${req.label}</span>`;
     container.appendChild(div);
   });
 }
@@ -671,7 +816,7 @@ function updateRequirements(pw) {
     if (!el) return;
     const met = req.test(pw);
     el.classList.toggle('met', met);
-    el.querySelector('.req-icon').textContent = met ? '✓' : '✗';
+    el.querySelector('.req-icon').textContent = met ? '✔' : '✘';
   });
 }
 
@@ -722,25 +867,29 @@ function strengthScore(secs) {
 }
 
 const STRENGTH_LEVELS = [
-  { pct: 15,  label: 'Very Weak',   color: '#ff3366' },
-  { pct: 35,  label: 'Weak',        color: '#ff6633' },
-  { pct: 55,  label: 'Fair',        color: '#ff8c00' },
-  { pct: 70,  label: 'Good',        color: '#ffd700' },
-  { pct: 85,  label: 'Strong',      color: '#88ff44' },
-  { pct: 101, label: 'Very Strong', color: '#00ff88' },
+  { pct: 15,  label: 'Very Weak',   varName: '--str-1' },
+  { pct: 35,  label: 'Weak',        varName: '--str-2' },
+  { pct: 55,  label: 'Fair',        varName: '--str-3' },
+  { pct: 70,  label: 'Good',        varName: '--str-4' },
+  { pct: 85,  label: 'Strong',      varName: '--str-5' },
+  { pct: 101, label: 'Very Strong', varName: '--str-6' },
 ];
 
 function getStrengthLevel(pct) {
-  return STRENGTH_LEVELS.find(l => pct <= l.pct) || STRENGTH_LEVELS.at(-1);
+  const level = STRENGTH_LEVELS.find(l => pct <= l.pct) || STRENGTH_LEVELS.at(-1);
+  const color = getComputedStyle(document.documentElement).getPropertyValue(level.varName).trim();
+  return { ...level, color };
 }
 
 function getTimeColor(secs) {
-  if (secs < 60)       return '#ff3366';
-  if (secs < 86400)    return '#ff6633';
-  if (secs < 2592000)  return '#ff8c00';
-  if (secs < 31536000) return '#ffd700';
-  if (secs < 3.15e10)  return '#88ff44';
-  return '#00ff88';
+  const cs = getComputedStyle(document.documentElement);
+  const v = name => cs.getPropertyValue(name).trim();
+  if (secs < 60)       return v('--str-1');
+  if (secs < 86400)    return v('--str-2');
+  if (secs < 2592000)  return v('--str-3');
+  if (secs < 31536000) return v('--str-4');
+  if (secs < 3.15e10)  return v('--str-5');
+  return v('--str-6');
 }
 
 // ── Recalc ────────────────────────────────────────────────────────────────────
@@ -803,9 +952,11 @@ function recalc() {
   // Context line
   const pool = getCharPool(pw);
   const ks   = BigInt(pool) ** BigInt(pw.length);
-  let ksStr;
-  if (ks > BigInt(1e24)) ksStr = ks.toString().length + '-digit number';
-  else ksStr = Number(ks).toExponential(1) + ' combos';
+  const ksStr = (() => {
+    if (ks <= BigInt(1e24)) return Number(ks).toExponential(1) + ' combos';
+    const s = ks.toString();
+    return s[0] + '.' + s[1] + 'e+' + (s.length - 1) + ' combos';
+  })();
   timeCtxEl.textContent = `${ksStr} · ${fmtRate(hashRate)} attack speed`;
 
   // Strength bar
@@ -837,6 +988,62 @@ document.getElementById('eyeBtn').addEventListener('click', () => {
   const hidden = inp.type === 'password';
   inp.type = hidden ? 'text' : 'password';
   document.getElementById('eyeBtn').textContent = hidden ? '🙈' : '👁';
+});
+
+// ── Visual Preferences ────────────────────────────────────────────────────────
+
+function applyTheme(t) {
+  const html = document.documentElement;
+  html.className = html.className.replace(/\btheme-\S+/g, '').trim() + ' theme-' + t;
+  localStorage.setItem('ps-theme', t);
+  document.querySelectorAll('.theme-btn').forEach(btn => {
+    btn.classList.toggle('active', btn.dataset.theme === t);
+  });
+  recalc();
+}
+
+function applySize(s) {
+  const html = document.documentElement;
+  html.className = html.className.replace(/\bfont-\S+/g, '').trim() + ' font-' + s;
+  localStorage.setItem('ps-size', s);
+  document.querySelectorAll('.size-btn').forEach(btn => {
+    btn.classList.toggle('active', btn.dataset.size === s);
+  });
+  recalc();
+}
+
+document.querySelectorAll('.theme-btn').forEach(btn => {
+  btn.addEventListener('click', () => applyTheme(btn.dataset.theme));
+});
+document.querySelectorAll('.size-btn').forEach(btn => {
+  btn.addEventListener('click', () => applySize(btn.dataset.size));
+});
+
+applyTheme(localStorage.getItem('ps-theme') || 'dark');
+applySize(localStorage.getItem('ps-size') || 'normal');
+
+// ── Presentation mode ─────────────────────────────────────────────────────────
+
+function setPresenting(on) {
+  document.documentElement.classList.toggle('presenting', on);
+  const btn = document.getElementById('presentBtn');
+  btn.classList.toggle('active', on);
+  btn.textContent = on ? '⛶ Exit' : '⛶ Present';
+}
+
+document.getElementById('presentBtn').addEventListener('click', () => {
+  const isOn = document.documentElement.classList.contains('presenting');
+  if (!isOn) {
+    setPresenting(true);
+    document.documentElement.requestFullscreen().catch(() => {});
+  } else {
+    setPresenting(false);
+    if (document.fullscreenElement) document.exitFullscreen();
+  }
+});
+
+document.addEventListener('fullscreenchange', () => {
+  if (!document.fullscreenElement) setPresenting(false);
 });
 </script>
 </body>
