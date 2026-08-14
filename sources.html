@@ -508,12 +508,18 @@ time        = attempts / oracle_rate</div>
       </table>
     </div>
 
-    <h3>Why this tier is often <em>slower</em> than a GPU</h3>
+    <h3>Why this tier is less frightening than it sounds</h3>
     <ul>
       <li><strong>Grover barely parallelises.</strong> Running M quantum machines in parallel gives only a
           &radic;M speedup, so an attacker cannot buy their way out with fleet size the way a GPU cluster can.</li>
-      <li><strong>Slow hashes stay slow.</strong> Against bcrypt or scrypt the oracle itself is the bottleneck,
-          so the Hacker Rig beats the quantum tier outright.</li>
+      <li><strong>A slow oracle only delays the crossover, it does not prevent it.</strong> The quantum tier's
+          bcrypt oracle is ~1.8&times;10<sup>6</sup>&times; slower than the Hacker Rig's hash rate, so the Hacker Rig
+          wins only while the keyspace is below ~1.3&times;10<sup>13</sup> &mdash; about 7 characters from a 95-character
+          pool. Above that the &radic;keyspace reduction dominates and the quantum tier is faster. What it is
+          <em>not</em> is dangerous: at 11 characters it still needs tens of thousands of years against bcrypt.</li>
+      <li><strong>The quadratic speedup is a length problem, not a doomsday.</strong> Grover costs you half your
+          bits, so adding characters restores the margin outright &mdash; there is no cliff-edge failure the way
+          Shor's algorithm breaks RSA keys.</li>
       <li><strong>No such hardware exists.</strong> A Grover attack on even MD5 needs millions of high-fidelity
           logical qubits running for the full search; current devices have a few hundred noisy physical qubits.</li>
     </ul>
@@ -619,8 +625,12 @@ Grover attempts:  &radic;(5.69 × 10²¹) ≈ 7.5 × 10¹⁰
 
 MD5    oracle 1,000,000 /s → 7.5 × 10⁴ seconds  ≈ 21 hours
 bcrypt oracle 0.043 /s     → 1.7 × 10¹² seconds ≈ 55,000 years</div>
-    <p>The same speculative machine cracks the MD5 hash in under a day, but is beaten outright by an
-       eight-card GPU rig on bcrypt &mdash; a quadratic speedup cannot compensate for a slow oracle.</p>
+    <p>The same speculative machine cracks the MD5 hash in under a day. On bcrypt it is still
+       <em>faster</em> than the Hacker Rig &mdash; ~55,000 years versus the rig's ~1.2 billion (Example B) &mdash;
+       because at this length &radic;keyspace more than compensates for the ~1.8&times;10<sup>6</sup>&times; slower oracle.
+       The rig only wins below roughly 7 characters. The useful point is not who wins but the scale:
+       a slow hash keeps even a quantum attacker in the tens of thousands of years, while the same
+       machine finishes an MD5 hash overnight.</p>
 
     <div class="callout note">
       <strong>Insight:</strong> This illustrates why algorithm choice matters enormously.
