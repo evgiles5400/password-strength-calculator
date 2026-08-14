@@ -272,9 +272,32 @@ time_seconds     = expected_guesses / hash_rate_per_second</div>
     </div>
   </div>
 
+  <!-- ── Where each algorithm is used ── -->
+  <div class="card">
+    <h2>02 &mdash; Where These Algorithms Are Used</h2>
+    <p>The algorithm a site chooses is usually dictated by its platform or framework, so the
+       realistic attack speed against your password depends on where you used it.</p>
+
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr><th>Algorithm</th><th>Commonly used by</th><th>Designed for passwords?</th></tr>
+        </thead>
+        <tbody>
+          <tr><td>scrypt</td><td class="dim">Ethereum and other crypto wallets, Filecoin, Tarsnap, some Node.js apps</td><td class="green">Yes — memory-hard</td></tr>
+          <tr><td>bcrypt</td><td class="dim">Django, Ruby on Rails, Laravel, Spring Security, PHP <code>password_hash()</code></td><td class="green">Yes — deliberately slow</td></tr>
+          <tr><td>PBKDF2-HMAC-SHA256</td><td class="dim">1Password, LastPass, Bitwarden, WPA2 Wi-Fi, ASP.NET Identity, iOS backups</td><td class="green">Yes — iteration-based</td></tr>
+          <tr><td>SHA-256</td><td class="dim">Linux <code>sha256crypt</code> shadow files, hand-rolled logins, Bitcoin, TLS certificates</td><td class="yellow">Not on its own — general-purpose hash</td></tr>
+          <tr><td>NTLM</td><td class="dim">Windows local accounts and Active Directory domain credentials</td><td class="warn">No — unsalted and very fast</td></tr>
+          <tr><td>MD5</td><td class="dim">Legacy PHP/MySQL apps, older CMSes (WordPress &lt; 2.5, phpBB), most breach dumps</td><td class="warn">No — broken; never use</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
   <!-- ── 2. Hash rates ── -->
   <div class="card">
-    <h2>02 &mdash; GPU Hash Rate Benchmarks</h2>
+    <h2>03 &mdash; GPU Hash Rate Benchmarks</h2>
     <p>All rates come from <strong>hashcat</strong> benchmarks (<code>hashcat -b</code>), the industry
        standard tool for measuring offline password-cracking throughput. Community-published results
        are widely cross-referenced across security research and CTF communities.</p>
@@ -282,24 +305,39 @@ time_seconds     = expected_guesses / hash_rate_per_second</div>
     <h3>Primary Source</h3>
     <ul>
       <li>hashcat benchmark wiki and community gists — e.g.
-          <a href="https://gist.github.com/Chick3nman/bb22b28ec4ddec0cb5f59df97c994db4" target="_blank" rel="noopener">
-          Chick3nman's RTX 4090 benchmark (GitHub Gist)</a></li>
+          <a href="https://gist.github.com/Chick3nman/09bac0775e6393468c2925c1e1363d5c" target="_blank" rel="noopener">
+          Chick3nman's RTX 5090 benchmark (GitHub Gist)</a></li>
       <li>NVIDIA published throughput comparisons for A100 vs H100:
           <a href="https://www.nvidia.com/en-us/data-center/h100/" target="_blank" rel="noopener">nvidia.com/h100</a></li>
     </ul>
 
-    <h3>RTX 4090 (directly benchmarked)</h3>
+    <h3>RTX 5090 (directly benchmarked)</h3>
     <div class="table-wrap">
       <table>
         <thead>
           <tr><th>Algorithm</th><th>Rate</th><th>Confidence</th></tr>
         </thead>
         <tbody>
-          <tr><td>MD5</td><td class="num">164 GH/s</td><td class="green">High — widely published hashcat benchmark</td></tr>
-          <tr><td>SHA-256</td><td class="num">22 GH/s</td><td class="green">High — widely published hashcat benchmark</td></tr>
-          <tr><td>bcrypt (cost 10)</td><td class="num">24,000 H/s</td><td class="green">High — widely published hashcat benchmark</td></tr>
+          <tr><td>NTLM</td><td class="num">340.1 GH/s</td><td class="green">High — directly benchmarked (hash-mode 1000)</td></tr>
+          <tr><td>MD5</td><td class="num">220.6 GH/s</td><td class="green">High — directly benchmarked (hash-mode 0)</td></tr>
+          <tr><td>SHA-256</td><td class="num">28.35 GH/s</td><td class="green">High — directly benchmarked (hash-mode 1400)</td></tr>
+          <tr><td>PBKDF2-HMAC-SHA256 (600,000 iterations)</td><td class="num">18,577 H/s</td><td class="green">High — directly benchmarked (hash-mode 10900)</td></tr>
+          <tr><td>bcrypt (cost 10)</td><td class="num">9,525 H/s</td><td class="green">High — directly benchmarked (hash-mode 3200)</td></tr>
+          <tr><td>scrypt (N=16384, r=8, p=1)</td><td class="num">7,760 H/s</td><td class="green">High — directly benchmarked (hash-mode 8900)</td></tr>
         </tbody>
       </table>
+    </div>
+
+    <div class="callout note">
+      <strong>bcrypt cost conversion:</strong> hashcat benchmarks mode 3200 at 32 iterations (cost 5),
+      where the RTX 5090 reaches 304.8 kH/s. bcrypt work doubles per cost increment, so cost 10 is
+      2<sup>5</sup> = 32× slower: 304,800 / 32 ≈ 9,525 H/s.
+    </div>
+
+    <div class="callout note">
+      <strong>PBKDF2 iteration conversion:</strong> hashcat benchmarks mode 10900 at 999 iterations,
+      where the RTX 5090 reaches 11,157.2 kH/s. PBKDF2 cost is linear in iteration count, so at the
+      OWASP-recommended 600,000 iterations: 11,157,200 × 999 / 600,000 ≈ 18,577 H/s.
     </div>
 
     <h3>AWS p4d.24xlarge — 8× NVIDIA A100 (extrapolated)</h3>
@@ -309,9 +347,12 @@ time_seconds     = expected_guesses / hash_rate_per_second</div>
           <tr><th>Algorithm</th><th>Per-card rate</th><th>8-card total</th><th>Confidence</th></tr>
         </thead>
         <tbody>
-          <tr><td>MD5</td><td class="num">~81 GH/s</td><td class="num">648 GH/s</td><td class="yellow">Medium — A100 is ~3–4× RTX 3090; limited public bcrypt data</td></tr>
-          <tr><td>SHA-256</td><td class="num">~9 GH/s</td><td class="num">72 GH/s</td><td class="yellow">Medium — extrapolated from FP32 relative throughput</td></tr>
-          <tr><td>bcrypt (cost 10)</td><td class="num">~12,000 H/s</td><td class="num">96,000 H/s</td><td class="warn">Lower — bcrypt is memory-latency bound; fewer public A100 benchmarks exist</td></tr>
+          <tr><td>NTLM</td><td class="num">~170 GH/s</td><td class="num">1.36 TH/s</td><td class="yellow">Medium — scaled at the same ~0.5× RTX 5090 ratio as MD5</td></tr>
+          <tr><td>MD5</td><td class="num">~110 GH/s</td><td class="num">880 GH/s</td><td class="yellow">Medium — A100 is ~0.5× RTX 5090 on MD5; limited public bcrypt data</td></tr>
+          <tr><td>SHA-256</td><td class="num">~11.3 GH/s</td><td class="num">90.4 GH/s</td><td class="yellow">Medium — extrapolated from FP32 relative throughput (~0.4× RTX 5090)</td></tr>
+          <tr><td>PBKDF2-HMAC-SHA256</td><td class="num">~9,288 H/s</td><td class="num">74,304 H/s</td><td class="warn">Lower — scaled at the same ~0.5× ratio as bcrypt; no public A100 figures</td></tr>
+          <tr><td>bcrypt (cost 10)</td><td class="num">~4,800 H/s</td><td class="num">38,400 H/s</td><td class="warn">Lower — bcrypt is memory-latency bound; fewer public A100 benchmarks exist</td></tr>
+          <tr><td>scrypt</td><td class="num">~3,880 H/s</td><td class="num">31,040 H/s</td><td class="warn">Lower — scrypt is memory-bandwidth bound; scaling may differ substantially</td></tr>
         </tbody>
       </table>
     </div>
@@ -323,15 +364,18 @@ time_seconds     = expected_guesses / hash_rate_per_second</div>
           <tr><th>Algorithm</th><th>Per-card rate</th><th>Cluster total</th><th>Confidence</th></tr>
         </thead>
         <tbody>
-          <tr><td>MD5</td><td class="num">~200 GH/s</td><td class="num">20 PH/s</td><td class="yellow">Medium — H100 is ~1.5–3× A100 depending on workload</td></tr>
-          <tr><td>SHA-256</td><td class="num">~20 GH/s</td><td class="num">2 PH/s</td><td class="yellow">Medium — extrapolated from NVIDIA H100 spec comparisons</td></tr>
-          <tr><td>bcrypt (cost 10)</td><td class="num">~60,000 H/s</td><td class="num">6 GH/s</td><td class="warn">Lower — bcrypt speedup over A100 is modest due to memory bottleneck</td></tr>
+          <tr><td>NTLM</td><td class="num">~415 GH/s</td><td class="num">41.5 PH/s</td><td class="yellow">Medium — scaled at the same ~1.22× RTX 5090 ratio as MD5</td></tr>
+          <tr><td>MD5</td><td class="num">~270 GH/s</td><td class="num">27 PH/s</td><td class="yellow">Medium — H100 is ~1.5–3× A100 depending on workload</td></tr>
+          <tr><td>SHA-256</td><td class="num">~26 GH/s</td><td class="num">2.6 PH/s</td><td class="yellow">Medium — extrapolated from NVIDIA H100 spec comparisons</td></tr>
+          <tr><td>PBKDF2-HMAC-SHA256</td><td class="num">~46,443 H/s</td><td class="num">4.6 GH/s</td><td class="warn">Lower — scaled at the same ~2.5× ratio as bcrypt; no public H100 figures</td></tr>
+          <tr><td>bcrypt (cost 10)</td><td class="num">~24,000 H/s</td><td class="num">2.4 GH/s</td><td class="warn">Lower — bcrypt speedup over A100 is modest due to memory bottleneck</td></tr>
+          <tr><td>scrypt</td><td class="num">~19,400 H/s</td><td class="num">1.94 GH/s</td><td class="warn">Lower — memory-bandwidth bound; H100 HBM may over- or under-perform this</td></tr>
         </tbody>
       </table>
     </div>
 
     <div class="callout">
-      <strong>Caveat:</strong> A100 and H100 bcrypt rates are extrapolated from architecture comparisons,
+      <strong>Caveat:</strong> A100 and H100 bcrypt, PBKDF2 and scrypt rates are extrapolated from architecture comparisons,
       not from directly observed <code>hashcat -b</code> runs on those GPUs. These GPUs are expensive
       enough that few researchers publish bcrypt benchmarks for them. The actual rates could be
       meaningfully higher or lower.
@@ -340,7 +384,7 @@ time_seconds     = expected_guesses / hash_rate_per_second</div>
 
   <!-- ── 3. Cost ── -->
   <div class="card">
-    <h2>03 &mdash; Cost Estimates</h2>
+    <h2>04 &mdash; Cost Estimates</h2>
 
     <h3>Hardware Tiers — Electricity Only</h3>
     <p>Hardware purchase cost is excluded (the attacker already owns the machine). The running cost
@@ -356,22 +400,16 @@ time_seconds     = expected_guesses / hash_rate_per_second</div>
         </thead>
         <tbody>
           <tr>
-            <td>Laptop (integrated GPU)</td>
-            <td class="dim">~50 W</td>
-            <td class="dim">0.050 kW × $0.12</td>
-            <td class="num">$0.006</td>
+            <td class="dim">Single RTX 5090 (per-card basis)</td>
+            <td class="dim">~575 W</td>
+            <td class="dim">0.575 kW × $0.12</td>
+            <td class="num dim">$0.069</td>
           </tr>
           <tr>
-            <td>Gaming PC (RTX 4090)</td>
-            <td class="dim">~500 W</td>
-            <td class="dim">0.500 kW × $0.12</td>
-            <td class="num">$0.060</td>
-          </tr>
-          <tr>
-            <td>Hacker Rig (8× RTX 4090)</td>
-            <td class="dim">~4,000 W</td>
-            <td class="dim">4.000 kW × $0.12</td>
-            <td class="num">$0.480</td>
+            <td>Hacker Rig (8× RTX 5090)</td>
+            <td class="dim">~4,600 W</td>
+            <td class="dim">4.600 kW × $0.12</td>
+            <td class="num">$0.552</td>
           </tr>
         </tbody>
       </table>
@@ -427,7 +465,7 @@ time_seconds     = expected_guesses / hash_rate_per_second</div>
 
   <!-- ── 4. Assumptions ── -->
   <div class="card">
-    <h2>04 &mdash; Key Assumptions &amp; Limitations</h2>
+    <h2>05 &mdash; Key Assumptions &amp; Limitations</h2>
 
     <h3>What this calculator assumes</h3>
     <ol>
@@ -447,6 +485,9 @@ time_seconds     = expected_guesses / hash_rate_per_second</div>
       <li><strong>bcrypt cost factor = 10.</strong> This is the default in many popular
           frameworks: Django, Rails, Spring Security, PHP's <code>password_hash()</code>.
           Cost factor 12 is ~4× slower; cost factor 14 is ~16× slower.</li>
+      <li><strong>PBKDF2-HMAC-SHA256 = 600,000 iterations</strong> (current OWASP guidance) and
+          <strong>scrypt N=16384, r=8, p=1</strong> (the hashcat benchmark parameters, and the
+          common "interactive" preset). Deployments using weaker parameters crack proportionally faster.</li>
       <li><strong>Single GPU type per tier.</strong> Real clusters mix hardware generations.
           The rates shown assume identical GPUs across the tier.</li>
     </ol>
@@ -477,41 +518,41 @@ time_seconds     = expected_guesses / hash_rate_per_second</div>
 
   <!-- ── 5. Example calculations ── -->
   <div class="card">
-    <h2>05 &mdash; Worked Examples</h2>
+    <h2>06 &mdash; Worked Examples</h2>
 
-    <h3>Example A: <span class="dim">"cat"</span> — Gaming PC, bcrypt</h3>
+    <h3>Example A: <span class="dim">"cat"</span> — Hacker Rig, bcrypt</h3>
     <div class="formula-block">Pool:             26 (lowercase only)
 Length:           3
 Keyspace:         26³ = 17,576
 Expected guesses: 17,576 / 2 = 8,788
-Hash rate:        24,000 H/s (RTX 4090, bcrypt cost 10)
-Time:             8,788 / 24,000 ≈ 0.37 seconds  →  "< 1 second"</div>
+Hash rate:        76,200 H/s (8× RTX 5090, bcrypt cost 10)
+Time:             8,788 / 76,200 ≈ 0.12 seconds  →  "< 1 second"</div>
 
-    <h3>Example B: <span class="dim">"Tr0ub4dor&3"</span> — Gaming PC, bcrypt</h3>
+    <h3>Example B: <span class="dim">"Tr0ub4dor&3"</span> — Hacker Rig, bcrypt</h3>
     <div class="formula-block">Pool:             95 (lower + upper + digits + symbols)
 Length:           11
 Keyspace:         95¹¹ = 5.69 × 10²¹
 Expected guesses: 2.84 × 10²¹
-Hash rate:        24,000 H/s
-Time:             2.84 × 10²¹ / 24,000 ≈ 1.18 × 10¹⁷ seconds
-                  ≈ 3.75 billion years</div>
+Hash rate:        76,200 H/s
+Time:             2.84 × 10²¹ / 76,200 ≈ 3.73 × 10¹⁶ seconds
+                  ≈ 1.2 billion years</div>
 
     <h3>Example C: <span class="dim">"Tr0ub4dor&3"</span> — xAI Colossus, MD5</h3>
     <div class="formula-block">Pool:             95
 Length:           11
 Keyspace:         95¹¹ = 5.69 × 10²¹
 Expected guesses: 2.84 × 10²¹
-Hash rate:        20 × 10¹⁵ H/s (20 PH/s)
-Time:             2.84 × 10²¹ / 20 × 10¹⁵ ≈ 142,450 seconds
-                  ≈ 40 hours
+Hash rate:        27 × 10¹⁵ H/s (27 PH/s)
+Time:             2.84 × 10²¹ / 27 × 10¹⁵ ≈ 105,200 seconds
+                  ≈ 29 hours
 
-Cost:             $250,000/hr × (142,450 / 3600) ≈ $9.9 million</div>
+Cost:             $250,000/hr × (105,200 / 3600) ≈ $7.3 million</div>
 
     <div class="callout note">
       <strong>Insight:</strong> This illustrates why algorithm choice matters enormously.
-      The same password takes <em>billions of years</em> against bcrypt on a gaming PC,
-      but only <em>40 hours</em> against MD5 on Colossus — a difference of roughly
-      10<sup>14</sup>×. This is why modern systems use slow hashing algorithms.
+      The same password takes <em>over a billion years</em> against bcrypt on an eight-card rig,
+      but only <em>29 hours</em> against MD5 on Colossus — a difference of roughly
+      10<sup>11</sup>×. This is why modern systems use slow hashing algorithms.
     </div>
   </div>
 

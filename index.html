@@ -160,10 +160,11 @@
   }
   .algo-toggle {
     display: flex;
+    flex-wrap: wrap;
     gap: 6px;
   }
   .algo-btn {
-    flex: 1;
+    flex: 1 1 90px;
     background: var(--bg3);
     border: 1px solid var(--border);
     border-radius: 4px;
@@ -182,6 +183,14 @@
     color: var(--green);
     background: var(--algo-selected-bg);
     box-shadow: 0 0 8px rgba(0,255,136,0.15);
+  }
+  .algo-btn-plat {
+    display: block;
+    margin-top: 3px;
+    font-size: 0.62rem;
+    letter-spacing: 0.02em;
+    color: var(--text-dim);
+    opacity: 0.75;
   }
   .algo-note {
     margin-top: 8px;
@@ -631,11 +640,15 @@
     <hr class="algo-divider">
     <div class="algo-label">Hash Algorithm (how your password is stored)</div>
     <div class="algo-toggle" id="algoToggle">
-      <button class="algo-btn" data-algo="bcrypt">bcrypt</button>
-      <button class="algo-btn" data-algo="sha256">SHA-256</button>
-      <button class="algo-btn" data-algo="md5">MD5</button>
+      <button class="algo-btn" data-algo="scrypt">scrypt<span class="algo-btn-plat">crypto wallets</span></button>
+      <button class="algo-btn" data-algo="bcrypt">bcrypt<span class="algo-btn-plat">Rails / Django</span></button>
+      <button class="algo-btn" data-algo="pbkdf2">PBKDF2<span class="algo-btn-plat">password managers</span></button>
+      <button class="algo-btn" data-algo="sha256">SHA-256<span class="algo-btn-plat">Linux / DIY logins</span></button>
+      <button class="algo-btn" data-algo="ntlm">NTLM<span class="algo-btn-plat">Windows AD</span></button>
+      <button class="algo-btn" data-algo="md5">MD5<span class="algo-btn-plat">legacy PHP / CMS</span></button>
     </div>
     <div class="algo-note" id="algoNote"></div>
+    <div class="algo-note" id="algoPlatforms"></div>
   </div>
 
 </div>
@@ -643,7 +656,8 @@
 <footer>
   Assumes offline brute-force attack against a leaked hash database. Times shown are median (50th percentile) &mdash;
   the attacker finds the password after trying half the possible combinations. Online attacks are rate-limited and
-  typically take far longer. bcrypt rates based on hashcat benchmarks (cost factor&nbsp;10).
+  typically take far longer. GPU rates are anchored to a published <code>hashcat -b</code> run on an NVIDIA RTX&nbsp;5090;
+  bcrypt rates are for cost factor&nbsp;10.
   Hardware tier costs reflect electricity only (~$0.12/kWh US average).
   &nbsp;&nbsp;<a href="sources.html" style="color:var(--cyan); text-decoration:none; white-space:nowrap;">&#x1F4CA; Sources, Assumptions &amp; Calculations &rarr;</a>
 </footer>
@@ -653,28 +667,12 @@
 
 const TIERS = [
   {
-    id: 'laptop',
-    name: 'Laptop',
-    hw: 'Integrated GPU',
-    cost: '~$0.006/hr electricity',
-    costPerHour: 0.006,
-    rates: { bcrypt: 500, sha256: 3e8, md5: 2e9 }
-  },
-  {
-    id: 'gaming',
-    name: 'Gaming PC',
-    hw: '1× RTX 4090',
-    cost: '~$0.06/hr electricity',
-    costPerHour: 0.06,
-    rates: { bcrypt: 24000, sha256: 22e9, md5: 164e9 }
-  },
-  {
     id: 'rig',
     name: 'Hacker Rig',
-    hw: '8× RTX 4090',
-    cost: '~$0.48/hr electricity',
-    costPerHour: 0.48,
-    rates: { bcrypt: 192000, sha256: 176e9, md5: 1.3e12 }
+    hw: '8× RTX 5090',
+    cost: '~$0.55/hr electricity',
+    costPerHour: 0.552,
+    rates: { scrypt: 62080, bcrypt: 76200, pbkdf2: 148616, sha256: 226.8e9, ntlm: 2.7208e12, md5: 1.7648e12 }
   },
   {
     id: 'cloud',
@@ -682,7 +680,7 @@ const TIERS = [
     hw: 'AWS p4d (8× A100)',
     cost: '$32.77/hr on AWS',
     costPerHour: 32.77,
-    rates: { bcrypt: 96000, sha256: 72e9, md5: 648e9 }
+    rates: { scrypt: 31040, bcrypt: 38400, pbkdf2: 74304, sha256: 90.4e9, ntlm: 1.36e12, md5: 880e9 }
   },
   {
     id: 'cluster',
@@ -690,7 +688,7 @@ const TIERS = [
     hw: '100× AWS p4d (800× A100)',
     cost: '~$3,277/hr on AWS',
     costPerHour: 3277,
-    rates: { bcrypt: 9.6e6, sha256: 7.2e12, md5: 64.8e12 }
+    rates: { scrypt: 3.104e6, bcrypt: 3.84e6, pbkdf2: 7.4304e6, sha256: 9.04e12, ntlm: 136e12, md5: 88e12 }
   },
   {
     id: 'colossus',
@@ -698,12 +696,25 @@ const TIERS = [
     hw: '100,000× H100',
     cost: '~$250,000/hr est.',
     costPerHour: 250000,
-    rates: { bcrypt: 6e9, sha256: 2e15, md5: 20e15 }
+    rates: { scrypt: 1.94e9, bcrypt: 2.4e9, pbkdf2: 4.6443e9, sha256: 2.6e15, ntlm: 41.5e15, md5: 27e15 }
   }
 ];
 
+// Where each algorithm is commonly encountered in the wild.
+const ALGO_PLATFORMS = {
+  scrypt: 'Ethereum and other crypto wallets, Filecoin, Tarsnap, some Node.js apps',
+  bcrypt: 'Django, Ruby on Rails, Laravel, Spring Security, PHP password_hash()',
+  pbkdf2: '1Password, LastPass, Bitwarden, WPA2 Wi-Fi, ASP.NET Identity, iOS backups',
+  sha256: 'Linux sha256crypt shadow files, hand-rolled logins, Bitcoin, TLS certificates',
+  ntlm:   'Windows local accounts and Active Directory domain credentials',
+  md5:    'Legacy PHP/MySQL apps, older CMSes (WordPress < 2.5, phpBB), most breach dumps'
+};
+
 const ALGO_NOTES = {
+  scrypt: 'scrypt (N=16384, r=8, p=1) is memory-hard — GPUs gain far less advantage than on other hashes.',
   bcrypt:  'bcrypt (cost 10) is designed to be slow. Even massive clusters struggle against it.',
+  pbkdf2: 'PBKDF2-HMAC-SHA256 at 600,000 iterations (OWASP guidance) — slow, but GPU-friendly compared to scrypt.',
+  ntlm:   'NTLM is used by Windows and is even faster to crack than MD5. Assume it offers no protection.',
   sha256: 'SHA-256 is a general-purpose hash — fast, but not designed for password storage.',
   md5:    'MD5 is broken and extremely fast to crack. Never use it for passwords.'
 };
@@ -720,7 +731,7 @@ const REQS = [
 
 // ── State ────────────────────────────────────────────────────────────────────
 
-let selectedTier = 'gaming';
+let selectedTier = 'rig';
 let selectedAlgo = 'bcrypt';
 
 // ── Helpers ───────────────────────────────────────────────────────────────────
@@ -782,18 +793,33 @@ function updateRates() {
 
 // ── Algo toggle ───────────────────────────────────────────────────────────────
 
-function buildAlgoToggle() {
+function updateAlgoNote() {
+  document.getElementById('algoNote').textContent = ALGO_NOTES[selectedAlgo];
+  const plat = document.getElementById('algoPlatforms');
+  plat.textContent = '';
+  const label = document.createElement('strong');
+  label.textContent = 'Commonly used by: ';
+  plat.appendChild(label);
+  plat.appendChild(document.createTextNode(ALGO_PLATFORMS[selectedAlgo]));
+}
+
+function syncAlgoToggle() {
   document.querySelectorAll('.algo-btn').forEach(btn => {
     btn.classList.toggle('selected', btn.dataset.algo === selectedAlgo);
+  });
+  updateAlgoNote();
+}
+
+function buildAlgoToggle() {
+  document.querySelectorAll('.algo-btn').forEach(btn => {
     btn.addEventListener('click', () => {
       selectedAlgo = btn.dataset.algo;
-      buildAlgoToggle();
+      syncAlgoToggle();
       updateRates();
-      document.getElementById('algoNote').textContent = ALGO_NOTES[selectedAlgo];
       recalc();
     });
   });
-  document.getElementById('algoNote').textContent = ALGO_NOTES[selectedAlgo];
+  syncAlgoToggle();
 }
 
 // ── Requirements ──────────────────────────────────────────────────────────────
