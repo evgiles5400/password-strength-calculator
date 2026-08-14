@@ -286,7 +286,7 @@ time_seconds     = expected_guesses / hash_rate_per_second</div>
         <tbody>
           <tr><td>scrypt</td><td class="dim">Ethereum and other crypto wallets, Filecoin, Tarsnap, some Node.js apps</td><td class="green">Yes — memory-hard</td></tr>
           <tr><td>bcrypt</td><td class="dim">Django, Ruby on Rails, Laravel, Spring Security, PHP <code>password_hash()</code></td><td class="green">Yes — deliberately slow</td></tr>
-          <tr><td>PBKDF2-HMAC-SHA256</td><td class="dim">1Password, LastPass, Bitwarden, WPA2 Wi-Fi, ASP.NET Identity, iOS backups</td><td class="green">Yes — iteration-based</td></tr>
+          <tr><td>PBKDF2-HMAC-SHA256</td><td class="dim">1Password, LastPass, Bitwarden, home Wi-Fi (WPA2), Microsoft .NET web app logins (ASP.NET Identity), iPhone backups</td><td class="green">Yes — iteration-based</td></tr>
           <tr><td>SHA-256</td><td class="dim">Linux <code>sha256crypt</code> shadow files, hand-rolled logins, Bitcoin, TLS certificates</td><td class="yellow">Not on its own — general-purpose hash</td></tr>
           <tr><td>NTLM</td><td class="dim">Windows local accounts and Active Directory domain credentials</td><td class="warn">No — unsalted and very fast</td></tr>
           <tr><td>MD5</td><td class="dim">Legacy PHP/MySQL apps, older CMSes (WordPress &lt; 2.5, phpBB), most breach dumps</td><td class="warn">No — broken; never use</td></tr>
