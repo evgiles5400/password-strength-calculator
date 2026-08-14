@@ -463,9 +463,72 @@ time_seconds     = expected_guesses / hash_rate_per_second</div>
        lucky and spend half as much, or unlucky and spend up to twice as much.</p>
   </div>
 
-  <!-- ── 4. Assumptions ── -->
+  <!-- ── Quantum tier ── -->
   <div class="card">
-    <h2>05 &mdash; Key Assumptions &amp; Limitations</h2>
+    <h2>05 &mdash; The Theoretical Quantum Tier</h2>
+    <p>The final tier is <strong>not a real machine</strong>. It exists to show what a fault-tolerant
+       quantum computer would &mdash; and would not &mdash; do to a password hash.</p>
+
+    <h3>Why quantum only helps quadratically</h3>
+    <p>Shor's algorithm breaks RSA and elliptic-curve cryptography outright, but it does not apply to
+       hash functions. The relevant algorithm for password cracking is
+       <a href="https://arxiv.org/abs/quant-ph/9605043" target="_blank" rel="noopener">Grover's search</a>,
+       which finds a preimage in about <strong>&radic;N</strong> oracle evaluations instead of N/2. That is a
+       quadratic speedup, not an exponential one: it effectively halves the bit strength of your password.</p>
+
+    <div class="formula-block">classical:  attempts ≈ keyspace / 2
+quantum:    attempts ≈ &radic;keyspace       (Grover)
+time        = attempts / oracle_rate</div>
+
+    <p>A 13-character password from a 95-character pool has a keyspace of ~5.1&times;10<sup>25</sup>
+       (~85 bits). Grover reduces the search to ~7.1&times;10<sup>12</sup> iterations &mdash; the same effort as a
+       ~43-bit password. Doubling your password length restores the original margin, which is why the
+       standard guidance for symmetric primitives is simply &ldquo;use twice the bits&rdquo;.</p>
+
+    <h3>Assumed oracle speed</h3>
+    <p>The tier assumes <strong>10<sup>6</sup> logical hash-oracle evaluations per second</strong> for MD5, with
+       the other algorithms scaled by their relative cost on the RTX 5090 benchmark. Error-corrected
+       logical gates are many orders of magnitude slower than classical silicon, and every Grover
+       iteration must evaluate the hash reversibly inside the quantum circuit, so this figure is
+       generous rather than conservative.</p>
+
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr><th>Algorithm</th><th>Assumed oracle rate</th><th>Basis</th></tr>
+        </thead>
+        <tbody>
+          <tr><td>MD5</td><td class="num">1,000,000 /s</td><td class="dim">Anchor assumption</td></tr>
+          <tr><td>NTLM</td><td class="num">1,542,000 /s</td><td class="dim">Scaled by NTLM &divide; MD5 on RTX 5090</td></tr>
+          <tr><td>SHA-256</td><td class="num">128,500 /s</td><td class="dim">Scaled by SHA-256 &divide; MD5</td></tr>
+          <tr><td>PBKDF2-HMAC-SHA256</td><td class="num">0.084 /s</td><td class="dim">600,000 iterations inside the oracle</td></tr>
+          <tr><td>bcrypt (cost 10)</td><td class="num">0.043 /s</td><td class="dim">Scaled by bcrypt &divide; MD5</td></tr>
+          <tr><td>scrypt</td><td class="num">0.035 /s</td><td class="dim">Scaled by scrypt &divide; MD5</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h3>Why this tier is often <em>slower</em> than a GPU</h3>
+    <ul>
+      <li><strong>Grover barely parallelises.</strong> Running M quantum machines in parallel gives only a
+          &radic;M speedup, so an attacker cannot buy their way out with fleet size the way a GPU cluster can.</li>
+      <li><strong>Slow hashes stay slow.</strong> Against bcrypt or scrypt the oracle itself is the bottleneck,
+          so the Hacker Rig beats the quantum tier outright.</li>
+      <li><strong>No such hardware exists.</strong> A Grover attack on even MD5 needs millions of high-fidelity
+          logical qubits running for the full search; current devices have a few hundred noisy physical qubits.</li>
+    </ul>
+
+    <div class="callout">
+      <strong>Confidence: speculative.</strong> Unlike every other tier, no benchmark underpins these
+      numbers. The &radic;keyspace scaling is a firm mathematical result; the oracle rate is an
+      illustrative assumption. Treat this tier as a teaching aid, not a forecast. The practical
+      takeaway is unchanged: quantum computing threatens RSA/ECC key exchange, not well-hashed passwords.
+    </div>
+  </div>
+
+  <!-- ── Assumptions ── -->
+  <div class="card">
+    <h2>06 &mdash; Key Assumptions &amp; Limitations</h2>
 
     <h3>What this calculator assumes</h3>
     <ol>
@@ -518,7 +581,7 @@ time_seconds     = expected_guesses / hash_rate_per_second</div>
 
   <!-- ── 5. Example calculations ── -->
   <div class="card">
-    <h2>06 &mdash; Worked Examples</h2>
+    <h2>07 &mdash; Worked Examples</h2>
 
     <h3>Example A: <span class="dim">"cat"</span> — Hacker Rig, bcrypt</h3>
     <div class="formula-block">Pool:             26 (lowercase only)
@@ -547,6 +610,17 @@ Time:             2.84 × 10²¹ / 27 × 10¹⁵ ≈ 105,200 seconds
                   ≈ 29 hours
 
 Cost:             $250,000/hr × (105,200 / 3600) ≈ $7.3 million</div>
+
+    <h3>Example D: "Tr0ub4dor&amp;3" &mdash; Theoretical Quantum, MD5 vs bcrypt</h3>
+    <div class="formula-block">Pool:             95
+Length:           11
+Keyspace:         95¹¹ = 5.69 × 10²¹
+Grover attempts:  &radic;(5.69 × 10²¹) ≈ 7.5 × 10¹⁰
+
+MD5    oracle 1,000,000 /s → 7.5 × 10⁴ seconds  ≈ 21 hours
+bcrypt oracle 0.043 /s     → 1.7 × 10¹² seconds ≈ 55,000 years</div>
+    <p>The same speculative machine cracks the MD5 hash in under a day, but is beaten outright by an
+       eight-card GPU rig on bcrypt &mdash; a quadratic speedup cannot compensate for a slow oracle.</p>
 
     <div class="callout note">
       <strong>Insight:</strong> This illustrates why algorithm choice matters enormously.
