@@ -184,6 +184,14 @@
     background: var(--algo-selected-bg);
     box-shadow: 0 0 8px rgba(0,255,136,0.15);
   }
+  .algo-btn-plat {
+    display: block;
+    margin-top: 3px;
+    font-size: 0.62rem;
+    letter-spacing: 0.02em;
+    color: var(--text-dim);
+    opacity: 0.75;
+  }
   .algo-note {
     margin-top: 8px;
     font-size: 0.72rem;
@@ -632,14 +640,15 @@
     <hr class="algo-divider">
     <div class="algo-label">Hash Algorithm (how your password is stored)</div>
     <div class="algo-toggle" id="algoToggle">
-      <button class="algo-btn" data-algo="scrypt">scrypt</button>
-      <button class="algo-btn" data-algo="bcrypt">bcrypt</button>
-      <button class="algo-btn" data-algo="pbkdf2">PBKDF2</button>
-      <button class="algo-btn" data-algo="sha256">SHA-256</button>
-      <button class="algo-btn" data-algo="ntlm">NTLM</button>
-      <button class="algo-btn" data-algo="md5">MD5</button>
+      <button class="algo-btn" data-algo="scrypt">scrypt<span class="algo-btn-plat">crypto wallets</span></button>
+      <button class="algo-btn" data-algo="bcrypt">bcrypt<span class="algo-btn-plat">Rails / Django</span></button>
+      <button class="algo-btn" data-algo="pbkdf2">PBKDF2<span class="algo-btn-plat">password managers</span></button>
+      <button class="algo-btn" data-algo="sha256">SHA-256<span class="algo-btn-plat">Linux / DIY logins</span></button>
+      <button class="algo-btn" data-algo="ntlm">NTLM<span class="algo-btn-plat">Windows AD</span></button>
+      <button class="algo-btn" data-algo="md5">MD5<span class="algo-btn-plat">legacy PHP / CMS</span></button>
     </div>
     <div class="algo-note" id="algoNote"></div>
+    <div class="algo-note" id="algoPlatforms"></div>
   </div>
 
 </div>
@@ -657,22 +666,6 @@
 // ── Data ─────────────────────────────────────────────────────────────────────
 
 const TIERS = [
-  {
-    id: 'laptop',
-    name: 'Laptop',
-    hw: 'Integrated GPU',
-    cost: '~$0.006/hr electricity',
-    costPerHour: 0.006,
-    rates: { scrypt: 407, bcrypt: 500, pbkdf2: 975, sha256: 3e8, ntlm: 3.1e9, md5: 2e9 }
-  },
-  {
-    id: 'gaming',
-    name: 'Gaming PC',
-    hw: '1× RTX 5090',
-    cost: '~$0.07/hr electricity',
-    costPerHour: 0.069,
-    rates: { scrypt: 7760, bcrypt: 9525, pbkdf2: 18577, sha256: 28.35e9, ntlm: 340.1e9, md5: 220.6e9 }
-  },
   {
     id: 'rig',
     name: 'Hacker Rig',
@@ -707,6 +700,16 @@ const TIERS = [
   }
 ];
 
+// Where each algorithm is commonly encountered in the wild.
+const ALGO_PLATFORMS = {
+  scrypt: 'Ethereum and other crypto wallets, Filecoin, Tarsnap, some Node.js apps',
+  bcrypt: 'Django, Ruby on Rails, Laravel, Spring Security, PHP password_hash()',
+  pbkdf2: '1Password, LastPass, Bitwarden, WPA2 Wi-Fi, ASP.NET Identity, iOS backups',
+  sha256: 'Linux sha256crypt shadow files, hand-rolled logins, Bitcoin, TLS certificates',
+  ntlm:   'Windows local accounts and Active Directory domain credentials',
+  md5:    'Legacy PHP/MySQL apps, older CMSes (WordPress < 2.5, phpBB), most breach dumps'
+};
+
 const ALGO_NOTES = {
   scrypt: 'scrypt (N=16384, r=8, p=1) is memory-hard — GPUs gain far less advantage than on other hashes.',
   bcrypt:  'bcrypt (cost 10) is designed to be slow. Even massive clusters struggle against it.',
@@ -728,7 +731,7 @@ const REQS = [
 
 // ── State ────────────────────────────────────────────────────────────────────
 
-let selectedTier = 'gaming';
+let selectedTier = 'rig';
 let selectedAlgo = 'bcrypt';
 
 // ── Helpers ───────────────────────────────────────────────────────────────────
@@ -790,6 +793,16 @@ function updateRates() {
 
 // ── Algo toggle ───────────────────────────────────────────────────────────────
 
+function updateAlgoNote() {
+  document.getElementById('algoNote').textContent = ALGO_NOTES[selectedAlgo];
+  const plat = document.getElementById('algoPlatforms');
+  plat.textContent = '';
+  const label = document.createElement('strong');
+  label.textContent = 'Commonly used by: ';
+  plat.appendChild(label);
+  plat.appendChild(document.createTextNode(ALGO_PLATFORMS[selectedAlgo]));
+}
+
 function buildAlgoToggle() {
   document.querySelectorAll('.algo-btn').forEach(btn => {
     btn.classList.toggle('selected', btn.dataset.algo === selectedAlgo);
@@ -797,11 +810,11 @@ function buildAlgoToggle() {
       selectedAlgo = btn.dataset.algo;
       buildAlgoToggle();
       updateRates();
-      document.getElementById('algoNote').textContent = ALGO_NOTES[selectedAlgo];
+      updateAlgoNote();
       recalc();
     });
   });
-  document.getElementById('algoNote').textContent = ALGO_NOTES[selectedAlgo];
+  updateAlgoNote();
 }
 
 // ── Requirements ──────────────────────────────────────────────────────────────

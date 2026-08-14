@@ -272,9 +272,32 @@ time_seconds     = expected_guesses / hash_rate_per_second</div>
     </div>
   </div>
 
+  <!-- ── Where each algorithm is used ── -->
+  <div class="card">
+    <h2>02 &mdash; Where These Algorithms Are Used</h2>
+    <p>The algorithm a site chooses is usually dictated by its platform or framework, so the
+       realistic attack speed against your password depends on where you used it.</p>
+
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr><th>Algorithm</th><th>Commonly used by</th><th>Designed for passwords?</th></tr>
+        </thead>
+        <tbody>
+          <tr><td>scrypt</td><td class="dim">Ethereum and other crypto wallets, Filecoin, Tarsnap, some Node.js apps</td><td class="green">Yes — memory-hard</td></tr>
+          <tr><td>bcrypt</td><td class="dim">Django, Ruby on Rails, Laravel, Spring Security, PHP <code>password_hash()</code></td><td class="green">Yes — deliberately slow</td></tr>
+          <tr><td>PBKDF2-HMAC-SHA256</td><td class="dim">1Password, LastPass, Bitwarden, WPA2 Wi-Fi, ASP.NET Identity, iOS backups</td><td class="green">Yes — iteration-based</td></tr>
+          <tr><td>SHA-256</td><td class="dim">Linux <code>sha256crypt</code> shadow files, hand-rolled logins, Bitcoin, TLS certificates</td><td class="yellow">Not on its own — general-purpose hash</td></tr>
+          <tr><td>NTLM</td><td class="dim">Windows local accounts and Active Directory domain credentials</td><td class="warn">No — unsalted and very fast</td></tr>
+          <tr><td>MD5</td><td class="dim">Legacy PHP/MySQL apps, older CMSes (WordPress &lt; 2.5, phpBB), most breach dumps</td><td class="warn">No — broken; never use</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
   <!-- ── 2. Hash rates ── -->
   <div class="card">
-    <h2>02 &mdash; GPU Hash Rate Benchmarks</h2>
+    <h2>03 &mdash; GPU Hash Rate Benchmarks</h2>
     <p>All rates come from <strong>hashcat</strong> benchmarks (<code>hashcat -b</code>), the industry
        standard tool for measuring offline password-cracking throughput. Community-published results
        are widely cross-referenced across security research and CTF communities.</p>
@@ -361,7 +384,7 @@ time_seconds     = expected_guesses / hash_rate_per_second</div>
 
   <!-- ── 3. Cost ── -->
   <div class="card">
-    <h2>03 &mdash; Cost Estimates</h2>
+    <h2>04 &mdash; Cost Estimates</h2>
 
     <h3>Hardware Tiers — Electricity Only</h3>
     <p>Hardware purchase cost is excluded (the attacker already owns the machine). The running cost
@@ -377,16 +400,10 @@ time_seconds     = expected_guesses / hash_rate_per_second</div>
         </thead>
         <tbody>
           <tr>
-            <td>Laptop (integrated GPU)</td>
-            <td class="dim">~50 W</td>
-            <td class="dim">0.050 kW × $0.12</td>
-            <td class="num">$0.006</td>
-          </tr>
-          <tr>
-            <td>Gaming PC (RTX 5090)</td>
+            <td class="dim">Single RTX 5090 (per-card basis)</td>
             <td class="dim">~575 W</td>
             <td class="dim">0.575 kW × $0.12</td>
-            <td class="num">$0.069</td>
+            <td class="num dim">$0.069</td>
           </tr>
           <tr>
             <td>Hacker Rig (8× RTX 5090)</td>
@@ -448,7 +465,7 @@ time_seconds     = expected_guesses / hash_rate_per_second</div>
 
   <!-- ── 4. Assumptions ── -->
   <div class="card">
-    <h2>04 &mdash; Key Assumptions &amp; Limitations</h2>
+    <h2>05 &mdash; Key Assumptions &amp; Limitations</h2>
 
     <h3>What this calculator assumes</h3>
     <ol>
@@ -501,24 +518,24 @@ time_seconds     = expected_guesses / hash_rate_per_second</div>
 
   <!-- ── 5. Example calculations ── -->
   <div class="card">
-    <h2>05 &mdash; Worked Examples</h2>
+    <h2>06 &mdash; Worked Examples</h2>
 
-    <h3>Example A: <span class="dim">"cat"</span> — Gaming PC, bcrypt</h3>
+    <h3>Example A: <span class="dim">"cat"</span> — Hacker Rig, bcrypt</h3>
     <div class="formula-block">Pool:             26 (lowercase only)
 Length:           3
 Keyspace:         26³ = 17,576
 Expected guesses: 17,576 / 2 = 8,788
-Hash rate:        9,525 H/s (RTX 5090, bcrypt cost 10)
-Time:             8,788 / 9,525 ≈ 0.92 seconds  →  "< 1 second"</div>
+Hash rate:        76,200 H/s (8× RTX 5090, bcrypt cost 10)
+Time:             8,788 / 76,200 ≈ 0.12 seconds  →  "< 1 second"</div>
 
-    <h3>Example B: <span class="dim">"Tr0ub4dor&3"</span> — Gaming PC, bcrypt</h3>
+    <h3>Example B: <span class="dim">"Tr0ub4dor&3"</span> — Hacker Rig, bcrypt</h3>
     <div class="formula-block">Pool:             95 (lower + upper + digits + symbols)
 Length:           11
 Keyspace:         95¹¹ = 5.69 × 10²¹
 Expected guesses: 2.84 × 10²¹
-Hash rate:        9,525 H/s
-Time:             2.84 × 10²¹ / 9,525 ≈ 2.98 × 10¹⁷ seconds
-                  ≈ 9.4 billion years</div>
+Hash rate:        76,200 H/s
+Time:             2.84 × 10²¹ / 76,200 ≈ 3.73 × 10¹⁶ seconds
+                  ≈ 1.2 billion years</div>
 
     <h3>Example C: <span class="dim">"Tr0ub4dor&3"</span> — xAI Colossus, MD5</h3>
     <div class="formula-block">Pool:             95
@@ -533,9 +550,9 @@ Cost:             $250,000/hr × (105,200 / 3600) ≈ $7.3 million</div>
 
     <div class="callout note">
       <strong>Insight:</strong> This illustrates why algorithm choice matters enormously.
-      The same password takes <em>billions of years</em> against bcrypt on a gaming PC,
+      The same password takes <em>over a billion years</em> against bcrypt on an eight-card rig,
       but only <em>29 hours</em> against MD5 on Colossus — a difference of roughly
-      10<sup>14</sup>×. This is why modern systems use slow hashing algorithms.
+      10<sup>11</sup>×. This is why modern systems use slow hashing algorithms.
     </div>
   </div>
 
