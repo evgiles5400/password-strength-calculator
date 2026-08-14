@@ -565,6 +565,82 @@
     display: none;
   }
 
+  /* ── "What's the point of all this?" button + dialog ── */
+  .point-btn {
+    position: fixed;
+    left: 20px;
+    bottom: 20px;
+    z-index: 50;
+    background: var(--bg2);
+    border: 1px solid var(--cyan);
+    border-radius: 6px;
+    padding: 10px 16px;
+    font-family: 'JetBrains Mono', 'Courier New', monospace;
+    font-size: 0.82rem;
+    letter-spacing: 0.05em;
+    color: var(--cyan);
+    cursor: pointer;
+    box-shadow: 0 0 14px rgba(0,212,255,0.18);
+    transition: background 0.15s, box-shadow 0.15s, transform 0.15s;
+  }
+  .point-btn:hover {
+    background: var(--card-selected-bg);
+    box-shadow: 0 0 20px rgba(0,212,255,0.35);
+    transform: translateY(-1px);
+  }
+  .point-dialog {
+    margin: auto;              /* the global reset clears the UA centering */
+    border: 1px solid var(--cyan);
+    border-radius: 10px;
+    background: var(--bg2);
+    color: var(--text);
+    padding: 0;
+    max-width: 680px;
+    width: calc(100% - 40px);
+    box-shadow: 0 0 60px rgba(0,212,255,0.25);
+  }
+  .point-dialog::backdrop {
+    background: rgba(0,0,0,0.72);
+  }
+  .point-dialog-inner {
+    padding: 34px 38px 28px;
+  }
+  .point-dialog h2 {
+    font-size: 1.1rem;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--cyan);
+    margin-bottom: 22px;
+  }
+  .point-dialog p {
+    font-size: 1.5rem;
+    line-height: 1.55;
+    margin-bottom: 18px;
+  }
+  .point-dialog p.point-sub {
+    font-size: 1rem;
+    line-height: 1.7;
+    color: var(--text-dim);
+  }
+  .point-dialog .point-hl { color: var(--yellow); font-weight: bold; }
+  .point-close {
+    display: block;
+    margin-left: auto;
+    margin-top: 10px;
+    background: var(--bg3);
+    border: 1px solid var(--border);
+    border-radius: 5px;
+    padding: 9px 20px;
+    font-family: 'JetBrains Mono', 'Courier New', monospace;
+    font-size: 0.82rem;
+    color: var(--text);
+    cursor: pointer;
+  }
+  .point-close:hover { border-color: var(--cyan); color: var(--cyan); }
+
+  html.presenting .point-btn { font-size: 1rem; padding: 13px 20px; }
+  html.presenting .point-dialog p { font-size: 1.9rem; }
+
   /* Responsive */
   @media (max-width: 720px) {
     .main-grid {
@@ -668,6 +744,20 @@
 
 </div>
 
+<button class="point-btn" id="pointBtn">What&rsquo;s the point of all this?</button>
+
+<dialog class="point-dialog" id="pointDialog">
+  <div class="point-dialog-inner">
+    <h2>What&rsquo;s the point of all this?</h2>
+    <p>This is why hackers are trying to <span class="point-hl">phish</span> your password from you rather
+       than trying to crack it. Phishing is faster and costs less.</p>
+    <p class="point-sub">A well-hashed password of decent length can cost millions of dollars and outlast
+       the universe to crack. A convincing email costs nothing and can work in seconds. Password strength
+       buys you the time shown above &mdash; it does not protect you from handing the password over.</p>
+    <button class="point-close" id="pointClose">Got it</button>
+  </div>
+</dialog>
+
 <footer>
   Assumes offline brute-force attack against a leaked hash database. Times shown are median (50th percentile) &mdash;
   the attacker finds the password after trying half the possible combinations. Online attacks are rate-limited and
@@ -732,7 +822,7 @@ const TIERS = [
 const ALGO_PLATFORMS = {
   scrypt: 'Ethereum and other crypto wallets, Filecoin, Tarsnap, some Node.js apps',
   bcrypt: 'Django, Ruby on Rails, Laravel, Spring Security, PHP password_hash()',
-  pbkdf2: '1Password, LastPass, Bitwarden, WPA2 Wi-Fi, ASP.NET Identity, iOS backups',
+  pbkdf2: '1Password, LastPass, Bitwarden, home Wi-Fi (WPA2), Microsoft .NET web app logins, iPhone backups',
   sha256: 'Linux sha256crypt shadow files, hand-rolled logins, Bitcoin, TLS certificates',
   ntlm:   'Windows local accounts and Active Directory domain credentials',
   md5:    'Legacy PHP/MySQL apps, older CMSes (WordPress < 2.5, phpBB), most breach dumps'
@@ -1113,6 +1203,21 @@ document.getElementById('presentBtn').addEventListener('click', () => {
 
 document.addEventListener('fullscreenchange', () => {
   if (!document.fullscreenElement) setPresenting(false);
+});
+
+// ── "What's the point of all this?" dialog ────────────────────────────────────
+
+const pointDialog = document.getElementById('pointDialog');
+
+document.getElementById('pointBtn').addEventListener('click', () => pointDialog.showModal());
+document.getElementById('pointClose').addEventListener('click', () => pointDialog.close());
+
+// Clicking the backdrop (outside the dialog box) closes it.
+pointDialog.addEventListener('click', e => {
+  const box = pointDialog.getBoundingClientRect();
+  const outside = e.clientX < box.left || e.clientX > box.right ||
+                  e.clientY < box.top  || e.clientY > box.bottom;
+  if (outside) pointDialog.close();
 });
 </script>
 </body>
