@@ -295,9 +295,12 @@ time_seconds     = expected_guesses / hash_rate_per_second</div>
           <tr><th>Algorithm</th><th>Rate</th><th>Confidence</th></tr>
         </thead>
         <tbody>
+          <tr><td>NTLM</td><td class="num">340.1 GH/s</td><td class="green">High — directly benchmarked (hash-mode 1000)</td></tr>
           <tr><td>MD5</td><td class="num">220.6 GH/s</td><td class="green">High — directly benchmarked (hash-mode 0)</td></tr>
           <tr><td>SHA-256</td><td class="num">28.35 GH/s</td><td class="green">High — directly benchmarked (hash-mode 1400)</td></tr>
+          <tr><td>PBKDF2-HMAC-SHA256 (600,000 iterations)</td><td class="num">18,577 H/s</td><td class="green">High — directly benchmarked (hash-mode 10900)</td></tr>
           <tr><td>bcrypt (cost 10)</td><td class="num">9,525 H/s</td><td class="green">High — directly benchmarked (hash-mode 3200)</td></tr>
+          <tr><td>scrypt (N=16384, r=8, p=1)</td><td class="num">7,760 H/s</td><td class="green">High — directly benchmarked (hash-mode 8900)</td></tr>
         </tbody>
       </table>
     </div>
@@ -308,6 +311,12 @@ time_seconds     = expected_guesses / hash_rate_per_second</div>
       2<sup>5</sup> = 32× slower: 304,800 / 32 ≈ 9,525 H/s.
     </div>
 
+    <div class="callout note">
+      <strong>PBKDF2 iteration conversion:</strong> hashcat benchmarks mode 10900 at 999 iterations,
+      where the RTX 5090 reaches 11,157.2 kH/s. PBKDF2 cost is linear in iteration count, so at the
+      OWASP-recommended 600,000 iterations: 11,157,200 × 999 / 600,000 ≈ 18,577 H/s.
+    </div>
+
     <h3>AWS p4d.24xlarge — 8× NVIDIA A100 (extrapolated)</h3>
     <div class="table-wrap">
       <table>
@@ -315,9 +324,12 @@ time_seconds     = expected_guesses / hash_rate_per_second</div>
           <tr><th>Algorithm</th><th>Per-card rate</th><th>8-card total</th><th>Confidence</th></tr>
         </thead>
         <tbody>
+          <tr><td>NTLM</td><td class="num">~170 GH/s</td><td class="num">1.36 TH/s</td><td class="yellow">Medium — scaled at the same ~0.5× RTX 5090 ratio as MD5</td></tr>
           <tr><td>MD5</td><td class="num">~110 GH/s</td><td class="num">880 GH/s</td><td class="yellow">Medium — A100 is ~0.5× RTX 5090 on MD5; limited public bcrypt data</td></tr>
           <tr><td>SHA-256</td><td class="num">~11.3 GH/s</td><td class="num">90.4 GH/s</td><td class="yellow">Medium — extrapolated from FP32 relative throughput (~0.4× RTX 5090)</td></tr>
+          <tr><td>PBKDF2-HMAC-SHA256</td><td class="num">~9,288 H/s</td><td class="num">74,304 H/s</td><td class="warn">Lower — scaled at the same ~0.5× ratio as bcrypt; no public A100 figures</td></tr>
           <tr><td>bcrypt (cost 10)</td><td class="num">~4,800 H/s</td><td class="num">38,400 H/s</td><td class="warn">Lower — bcrypt is memory-latency bound; fewer public A100 benchmarks exist</td></tr>
+          <tr><td>scrypt</td><td class="num">~3,880 H/s</td><td class="num">31,040 H/s</td><td class="warn">Lower — scrypt is memory-bandwidth bound; scaling may differ substantially</td></tr>
         </tbody>
       </table>
     </div>
@@ -329,15 +341,18 @@ time_seconds     = expected_guesses / hash_rate_per_second</div>
           <tr><th>Algorithm</th><th>Per-card rate</th><th>Cluster total</th><th>Confidence</th></tr>
         </thead>
         <tbody>
+          <tr><td>NTLM</td><td class="num">~415 GH/s</td><td class="num">41.5 PH/s</td><td class="yellow">Medium — scaled at the same ~1.22× RTX 5090 ratio as MD5</td></tr>
           <tr><td>MD5</td><td class="num">~270 GH/s</td><td class="num">27 PH/s</td><td class="yellow">Medium — H100 is ~1.5–3× A100 depending on workload</td></tr>
           <tr><td>SHA-256</td><td class="num">~26 GH/s</td><td class="num">2.6 PH/s</td><td class="yellow">Medium — extrapolated from NVIDIA H100 spec comparisons</td></tr>
+          <tr><td>PBKDF2-HMAC-SHA256</td><td class="num">~46,443 H/s</td><td class="num">4.6 GH/s</td><td class="warn">Lower — scaled at the same ~2.5× ratio as bcrypt; no public H100 figures</td></tr>
           <tr><td>bcrypt (cost 10)</td><td class="num">~24,000 H/s</td><td class="num">2.4 GH/s</td><td class="warn">Lower — bcrypt speedup over A100 is modest due to memory bottleneck</td></tr>
+          <tr><td>scrypt</td><td class="num">~19,400 H/s</td><td class="num">1.94 GH/s</td><td class="warn">Lower — memory-bandwidth bound; H100 HBM may over- or under-perform this</td></tr>
         </tbody>
       </table>
     </div>
 
     <div class="callout">
-      <strong>Caveat:</strong> A100 and H100 bcrypt rates are extrapolated from architecture comparisons,
+      <strong>Caveat:</strong> A100 and H100 bcrypt, PBKDF2 and scrypt rates are extrapolated from architecture comparisons,
       not from directly observed <code>hashcat -b</code> runs on those GPUs. These GPUs are expensive
       enough that few researchers publish bcrypt benchmarks for them. The actual rates could be
       meaningfully higher or lower.
@@ -453,6 +468,9 @@ time_seconds     = expected_guesses / hash_rate_per_second</div>
       <li><strong>bcrypt cost factor = 10.</strong> This is the default in many popular
           frameworks: Django, Rails, Spring Security, PHP's <code>password_hash()</code>.
           Cost factor 12 is ~4× slower; cost factor 14 is ~16× slower.</li>
+      <li><strong>PBKDF2-HMAC-SHA256 = 600,000 iterations</strong> (current OWASP guidance) and
+          <strong>scrypt N=16384, r=8, p=1</strong> (the hashcat benchmark parameters, and the
+          common "interactive" preset). Deployments using weaker parameters crack proportionally faster.</li>
       <li><strong>Single GPU type per tier.</strong> Real clusters mix hardware generations.
           The rates shown assume identical GPUs across the tier.</li>
     </ol>

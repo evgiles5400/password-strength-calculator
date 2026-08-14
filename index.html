@@ -160,10 +160,11 @@
   }
   .algo-toggle {
     display: flex;
+    flex-wrap: wrap;
     gap: 6px;
   }
   .algo-btn {
-    flex: 1;
+    flex: 1 1 90px;
     background: var(--bg3);
     border: 1px solid var(--border);
     border-radius: 4px;
@@ -631,8 +632,11 @@
     <hr class="algo-divider">
     <div class="algo-label">Hash Algorithm (how your password is stored)</div>
     <div class="algo-toggle" id="algoToggle">
+      <button class="algo-btn" data-algo="scrypt">scrypt</button>
       <button class="algo-btn" data-algo="bcrypt">bcrypt</button>
+      <button class="algo-btn" data-algo="pbkdf2">PBKDF2</button>
       <button class="algo-btn" data-algo="sha256">SHA-256</button>
+      <button class="algo-btn" data-algo="ntlm">NTLM</button>
       <button class="algo-btn" data-algo="md5">MD5</button>
     </div>
     <div class="algo-note" id="algoNote"></div>
@@ -659,7 +663,7 @@ const TIERS = [
     hw: 'Integrated GPU',
     cost: '~$0.006/hr electricity',
     costPerHour: 0.006,
-    rates: { bcrypt: 500, sha256: 3e8, md5: 2e9 }
+    rates: { scrypt: 407, bcrypt: 500, pbkdf2: 975, sha256: 3e8, ntlm: 3.1e9, md5: 2e9 }
   },
   {
     id: 'gaming',
@@ -667,7 +671,7 @@ const TIERS = [
     hw: '1× RTX 5090',
     cost: '~$0.07/hr electricity',
     costPerHour: 0.069,
-    rates: { bcrypt: 9525, sha256: 28.35e9, md5: 220.6e9 }
+    rates: { scrypt: 7760, bcrypt: 9525, pbkdf2: 18577, sha256: 28.35e9, ntlm: 340.1e9, md5: 220.6e9 }
   },
   {
     id: 'rig',
@@ -675,7 +679,7 @@ const TIERS = [
     hw: '8× RTX 5090',
     cost: '~$0.55/hr electricity',
     costPerHour: 0.552,
-    rates: { bcrypt: 76200, sha256: 226.8e9, md5: 1.7648e12 }
+    rates: { scrypt: 62080, bcrypt: 76200, pbkdf2: 148616, sha256: 226.8e9, ntlm: 2.7208e12, md5: 1.7648e12 }
   },
   {
     id: 'cloud',
@@ -683,7 +687,7 @@ const TIERS = [
     hw: 'AWS p4d (8× A100)',
     cost: '$32.77/hr on AWS',
     costPerHour: 32.77,
-    rates: { bcrypt: 38400, sha256: 90.4e9, md5: 880e9 }
+    rates: { scrypt: 31040, bcrypt: 38400, pbkdf2: 74304, sha256: 90.4e9, ntlm: 1.36e12, md5: 880e9 }
   },
   {
     id: 'cluster',
@@ -691,7 +695,7 @@ const TIERS = [
     hw: '100× AWS p4d (800× A100)',
     cost: '~$3,277/hr on AWS',
     costPerHour: 3277,
-    rates: { bcrypt: 3.84e6, sha256: 9.04e12, md5: 88e12 }
+    rates: { scrypt: 3.104e6, bcrypt: 3.84e6, pbkdf2: 7.4304e6, sha256: 9.04e12, ntlm: 136e12, md5: 88e12 }
   },
   {
     id: 'colossus',
@@ -699,12 +703,15 @@ const TIERS = [
     hw: '100,000× H100',
     cost: '~$250,000/hr est.',
     costPerHour: 250000,
-    rates: { bcrypt: 2.4e9, sha256: 2.6e15, md5: 27e15 }
+    rates: { scrypt: 1.94e9, bcrypt: 2.4e9, pbkdf2: 4.6443e9, sha256: 2.6e15, ntlm: 41.5e15, md5: 27e15 }
   }
 ];
 
 const ALGO_NOTES = {
+  scrypt: 'scrypt (N=16384, r=8, p=1) is memory-hard — GPUs gain far less advantage than on other hashes.',
   bcrypt:  'bcrypt (cost 10) is designed to be slow. Even massive clusters struggle against it.',
+  pbkdf2: 'PBKDF2-HMAC-SHA256 at 600,000 iterations (OWASP guidance) — slow, but GPU-friendly compared to scrypt.',
+  ntlm:   'NTLM is used by Windows and is even faster to crack than MD5. Assume it offers no protection.',
   sha256: 'SHA-256 is a general-purpose hash — fast, but not designed for password storage.',
   md5:    'MD5 is broken and extremely fast to crack. Never use it for passwords.'
 };
