@@ -803,18 +803,23 @@ function updateAlgoNote() {
   plat.appendChild(document.createTextNode(ALGO_PLATFORMS[selectedAlgo]));
 }
 
-function buildAlgoToggle() {
+function syncAlgoToggle() {
   document.querySelectorAll('.algo-btn').forEach(btn => {
     btn.classList.toggle('selected', btn.dataset.algo === selectedAlgo);
+  });
+  updateAlgoNote();
+}
+
+function buildAlgoToggle() {
+  document.querySelectorAll('.algo-btn').forEach(btn => {
     btn.addEventListener('click', () => {
       selectedAlgo = btn.dataset.algo;
-      buildAlgoToggle();
+      syncAlgoToggle();
       updateRates();
-      updateAlgoNote();
       recalc();
     });
   });
-  updateAlgoNote();
+  syncAlgoToggle();
 }
 
 // ── Requirements ──────────────────────────────────────────────────────────────
