@@ -643,7 +643,8 @@
 <footer>
   Assumes offline brute-force attack against a leaked hash database. Times shown are median (50th percentile) &mdash;
   the attacker finds the password after trying half the possible combinations. Online attacks are rate-limited and
-  typically take far longer. bcrypt rates based on hashcat benchmarks (cost factor&nbsp;10).
+  typically take far longer. GPU rates are anchored to a published <code>hashcat -b</code> run on an NVIDIA RTX&nbsp;5090;
+  bcrypt rates are for cost factor&nbsp;10.
   Hardware tier costs reflect electricity only (~$0.12/kWh US average).
   &nbsp;&nbsp;<a href="sources.html" style="color:var(--cyan); text-decoration:none; white-space:nowrap;">&#x1F4CA; Sources, Assumptions &amp; Calculations &rarr;</a>
 </footer>
@@ -663,18 +664,18 @@ const TIERS = [
   {
     id: 'gaming',
     name: 'Gaming PC',
-    hw: '1× RTX 4090',
-    cost: '~$0.06/hr electricity',
-    costPerHour: 0.06,
-    rates: { bcrypt: 24000, sha256: 22e9, md5: 164e9 }
+    hw: '1× RTX 5090',
+    cost: '~$0.07/hr electricity',
+    costPerHour: 0.069,
+    rates: { bcrypt: 9525, sha256: 28.35e9, md5: 220.6e9 }
   },
   {
     id: 'rig',
     name: 'Hacker Rig',
-    hw: '8× RTX 4090',
-    cost: '~$0.48/hr electricity',
-    costPerHour: 0.48,
-    rates: { bcrypt: 192000, sha256: 176e9, md5: 1.3e12 }
+    hw: '8× RTX 5090',
+    cost: '~$0.55/hr electricity',
+    costPerHour: 0.552,
+    rates: { bcrypt: 76200, sha256: 226.8e9, md5: 1.7648e12 }
   },
   {
     id: 'cloud',
@@ -682,7 +683,7 @@ const TIERS = [
     hw: 'AWS p4d (8× A100)',
     cost: '$32.77/hr on AWS',
     costPerHour: 32.77,
-    rates: { bcrypt: 96000, sha256: 72e9, md5: 648e9 }
+    rates: { bcrypt: 38400, sha256: 90.4e9, md5: 880e9 }
   },
   {
     id: 'cluster',
@@ -690,7 +691,7 @@ const TIERS = [
     hw: '100× AWS p4d (800× A100)',
     cost: '~$3,277/hr on AWS',
     costPerHour: 3277,
-    rates: { bcrypt: 9.6e6, sha256: 7.2e12, md5: 64.8e12 }
+    rates: { bcrypt: 3.84e6, sha256: 9.04e12, md5: 88e12 }
   },
   {
     id: 'colossus',
@@ -698,7 +699,7 @@ const TIERS = [
     hw: '100,000× H100',
     cost: '~$250,000/hr est.',
     costPerHour: 250000,
-    rates: { bcrypt: 6e9, sha256: 2e15, md5: 20e15 }
+    rates: { bcrypt: 2.4e9, sha256: 2.6e15, md5: 27e15 }
   }
 ];
 
