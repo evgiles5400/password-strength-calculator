@@ -139,6 +139,21 @@
     font-size: 0.72rem;
     color: var(--text-dim);
   }
+  .compute-card.speculative {
+    border-style: dashed;
+    opacity: 0.9;
+  }
+  .card-tag {
+    display: inline-block;
+    margin-left: 6px;
+    padding: 1px 5px;
+    border: 1px solid var(--border);
+    border-radius: 3px;
+    font-size: 0.6rem;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--text-dim);
+  }
   .card-hw {
     font-size: 0.75rem;
     color: var(--text-dim);
@@ -659,6 +674,8 @@
   typically take far longer. GPU rates are anchored to a published <code>hashcat -b</code> run on an NVIDIA RTX&nbsp;5090;
   bcrypt rates are for cost factor&nbsp;10.
   Hardware tier costs reflect electricity only (~$0.12/kWh US average).
+  The quantum tier is speculative: it applies Grover&rsquo;s &radic;keyspace search at an assumed 10<sup>6</sup> logical
+  hash-oracle evaluations per second. No machine of that scale exists.
   &nbsp;&nbsp;<a href="sources.html" style="color:var(--cyan); text-decoration:none; white-space:nowrap;">&#x1F4CA; Sources, Assumptions &amp; Calculations &rarr;</a>
 </footer>
 
@@ -697,6 +714,17 @@ const TIERS = [
     cost: '~$250,000/hr est.',
     costPerHour: 250000,
     rates: { scrypt: 1.94e9, bcrypt: 2.4e9, pbkdf2: 4.6443e9, sha256: 2.6e15, ntlm: 41.5e15, md5: 27e15 }
+  },
+  {
+    id: 'quantum',
+    name: 'Theoretical Quantum',
+    hw: 'Fault-tolerant QC (Grover)',
+    cost: 'hardware does not exist',
+    costPerHour: null,
+    grover: true,
+    // Logical hash-oracle evaluations per second, not classical guesses per second.
+    // Anchored at 10⁶/s for MD5 and scaled by each algorithm's relative cost.
+    rates: { scrypt: 0.035, bcrypt: 0.043, pbkdf2: 0.084, sha256: 1.285e5, ntlm: 1.542e6, md5: 1e6 }
   }
 ];
 
@@ -737,6 +765,7 @@ let selectedAlgo = 'bcrypt';
 // ── Helpers ───────────────────────────────────────────────────────────────────
 
 function fmtRate(r) {
+  if (r < 1) return r.toFixed(3) + ' H/s';
   if (r >= 1e15) return (r/1e15).toFixed(1) + ' PH/s';
   if (r >= 1e12) return (r/1e12).toFixed(1) + ' TH/s';
   if (r >= 1e9)  return (r/1e9).toFixed(1)  + ' GH/s';
@@ -765,15 +794,15 @@ function buildCards() {
   container.innerHTML = '';
   TIERS.forEach(tier => {
     const card = document.createElement('div');
-    card.className = 'compute-card' + (tier.id === selectedTier ? ' selected' : '');
+    card.className = 'compute-card' + (tier.id === selectedTier ? ' selected' : '') + (tier.grover ? ' speculative' : '');
     card.dataset.id = tier.id;
     card.innerHTML = `
       <div class="card-header">
-        <span class="card-name">${tier.name}</span>
+        <span class="card-name">${tier.name}${tier.grover ? '<span class="card-tag">speculative</span>' : ''}</span>
         <span class="card-cost">${tier.cost}</span>
       </div>
       <div class="card-hw">${tier.hw}</div>
-      <div class="card-rate">Rate: <span id="rate-${tier.id}">${fmtRate(tier.rates[selectedAlgo])}</span></div>
+      <div class="card-rate">${tier.grover ? 'Oracle' : 'Rate'}: <span id="rate-${tier.id}">${fmtRate(tier.rates[selectedAlgo])}</span></div>
     `;
     card.addEventListener('click', () => {
       selectedTier = tier.id;
@@ -857,17 +886,26 @@ function getCharPool(pw) {
   return pool || 26;
 }
 
-function calcSeconds(pw, hashRate) {
+// Integer square root (Newton's method) for BigInt keyspaces.
+function bigintSqrt(n) {
+  if (n < 2n) return n;
+  let x = n, y = (x + 1n) / 2n;
+  while (y < x) { x = y; y = (x + n / x) / 2n; }
+  return x;
+}
+
+function calcSeconds(pw, hashRate, grover) {
   const len = pw.length;
   if (len === 0) return 0;
   const pool    = BigInt(getCharPool(pw));
   const keyspace = pool ** BigInt(len);
-  const expected = keyspace / 2n;
-  const rateInt  = BigInt(Math.round(hashRate));
-  if (rateInt === 0n) return Infinity;
-  const secs = expected / rateInt;
-  if (secs > BigInt('1' + '0'.repeat(30))) return 1e30;
-  return Number(secs);
+  // Grover's algorithm finds a preimage in ~√keyspace oracle evaluations;
+  // a classical attacker expects to search half the keyspace.
+  const expected = grover ? bigintSqrt(keyspace) : keyspace / 2n;
+  if (!(hashRate > 0)) return Infinity;
+  const secs = Number(expected) / hashRate;
+  if (!isFinite(secs) || secs > 1e30) return 1e30;
+  return secs;
 }
 
 function formatTime(secs) {
@@ -930,7 +968,7 @@ function recalc() {
 
   updateRequirements(pw);
 
-  const secs = calcSeconds(pw, hashRate);
+  const secs = calcSeconds(pw, hashRate, tier.grover);
 
   const timeValEl   = document.getElementById('timeValue');
   const timeUnitEl  = document.getElementById('timeUnit');
@@ -965,9 +1003,12 @@ function recalc() {
   timeUnitEl.style.color     = color;
 
   // Cost
-  const totalCost   = tier.costPerHour * (secs / 3600);
-  const costFormatted = formatCost(totalCost);
-  if (costFormatted) {
+  const costFormatted = tier.costPerHour === null ? null : formatCost(tier.costPerHour * (secs / 3600));
+  if (tier.costPerHour === null) {
+    costAmount.textContent    = 'Not yet priceable';
+    costLabel.textContent     = 'no fault-tolerant machine of this scale exists';
+    costDisplay.style.display = 'block';
+  } else if (costFormatted) {
     costAmount.textContent    = costFormatted;
     costLabel.textContent     = 'estimated electricity / rental cost';
     costDisplay.style.display = 'block';
@@ -983,7 +1024,9 @@ function recalc() {
     const s = ks.toString();
     return s[0] + '.' + s[1] + 'e+' + (s.length - 1) + ' combos';
   })();
-  timeCtxEl.textContent = `${ksStr} · ${fmtRate(hashRate)} attack speed`;
+  timeCtxEl.textContent = tier.grover
+    ? `${ksStr} → √keyspace Grover iterations · ${fmtRate(hashRate)} oracle speed`
+    : `${ksStr} · ${fmtRate(hashRate)} attack speed`;
 
   // Strength bar
   const score = strengthScore(secs);
